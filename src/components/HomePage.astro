@@ -147,13 +147,25 @@ const {
       <!-- 01 Core Workflows -->
       <section class="section-block" id="workflows" aria-labelledby="wf-sec-title">
         <div class="container">
-          <div class="sec-head">
+          <span class="eyebrow-pill eyebrow-light wf-sec-eyebrow">{L.wfEyebrow}</span>
+          <div class="sec-head wf-sec-head">
             <div class="sec-head-copy">
-              <span class="eyebrow-pill eyebrow-light">{L.wfEyebrow}</span>
-              <h2 id="wf-sec-title">{L.wfTitle}</h2>
-              <p>{L.wfLead}</p>
+              <h2 id="wf-sec-title">
+                {zh ? (
+                  <>从外贸询盘、多语言上新，<br />到海外搜索获客。</>
+                ) : (
+                  <>From export inquiries and SKU listings,<br />to SEO &amp; GEO.</>
+                )}
+              </h2>
+              <p class="wf-sec-lead">
+                {zh ? (
+                  <>每条示范工作流都按真实交付口径写清输入来源、系统写入与人工复核节点；<br class="wf-lead-br" />可直接在卡片内切换预览<span class="wf-nowrap">「输入 / 输出 / 复核」</span>状态。</>
+                ) : (
+                  <>Every starter blueprint specifies inputs, system writes, and human approval gates.<br class="wf-lead-br" />Toggle <span class="wf-nowrap">Input / Output / Review</span> right inside each card.</>
+                )}
+              </p>
             </div>
-            <a class="pill-btn pill-btn-light" href={localePath(locale, '/workflows/')}>
+            <a class="sec-link wf-sec-link" href={localePath(locale, '/workflows/')}>
               <span>{L.wfAll}</span>
               <span aria-hidden="true">→</span>
             </a>
@@ -166,18 +178,15 @@ const {
                 <article class="wf-preview-card wf-card-v5" id={`wf-${card.slug}`} data-wf-card={cIdx}>
                   <div class="wf-card-top">
                     <span class="wf-badge">{card.badge}</span>
-                    <span class="wf-metric-chip">{card.metric}</span>
+                    <span class="wf-metric-chip">{card.metric.replace(/^示例\s*·\s*|^Example\s*·\s*/, '')}</span>
                   </div>
                   <h3 class="wf-card-title">{card.title}</h3>
 
                   <ol class="wf-step-list">
                     {card.steps.map((st, sIdx) => (
                       <li class="wf-step-item">
-                        <span class="wf-step-num">{sIdx + 1}</span>
-                        <div>
-                          <strong>{st.title}</strong>
-                          <p>{st.desc}</p>
-                        </div>
+                        <strong><span class="wf-step-num">{String(sIdx + 1).padStart(2, '0')}</span>{st.title}</strong>
+                        <p>{st.desc}</p>
                       </li>
                     ))}
                   </ol>

@@ -3937,3 +3937,271 @@ html[lang^="zh"] .hero-title {
   .wb-ui-row { grid-template-columns: auto minmax(0, 1fr); }
   .wb-ui-meta { display: none; }
 }
+
+/* ---------- 01 Core Workflows: 3-column showcase aligned with reference layout ---------- */
+#workflows .wf-sec-eyebrow {
+  margin-bottom: 22px;
+}
+#workflows .wf-sec-head {
+  align-items: flex-start;
+  margin-bottom: 0;
+  gap: 28px;
+}
+#workflows .wf-sec-head .sec-head-copy {
+  max-width: 760px;
+}
+#workflows .wf-sec-head h2 {
+  margin-top: 0;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+#workflows .wf-sec-link {
+  margin-top: 34px;
+  font-size: 14px;
+}
+#workflows .wf-sec-lead {
+  margin-top: 16px;
+  max-width: 640px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+.wf-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 36px;
+  align-items: stretch;
+}
+.wf-showcase-grid .wf-preview-card {
+  min-width: 0;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  box-shadow: none;
+}
+.wf-showcase-grid .wf-card-v5 {
+  display: flex;
+  flex-direction: column;
+}
+
+.wf-showcase-grid .wf-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: nowrap;
+}
+.wf-showcase-grid .wf-badge {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.wf-showcase-grid .wf-metric-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.wf-showcase-grid .wf-card-title {
+  margin-top: 22px;
+  min-height: 2.6em;
+  font-size: clamp(21px, 1.7vw, 25px);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--ink-primary);
+  text-wrap: balance;
+}
+
+.wf-showcase-grid .wf-step-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.wf-showcase-grid .wf-step-item {
+  display: block;
+}
+.wf-showcase-grid .wf-step-item strong {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 550;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+.wf-showcase-grid .wf-step-num {
+  display: inline;
+  margin-right: 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  letter-spacing: 0.02em;
+}
+.wf-showcase-grid .wf-step-item p {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+}
+
+.wf-showcase-grid .wf-mini-ui {
+  margin-top: auto;
+  padding-top: 22px;
+}
+.wf-showcase-grid .wf-mini-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  padding: 3px;
+  margin-bottom: 10px;
+  background: #F1F3F6;
+  border-radius: 12px;
+}
+.wf-showcase-grid .wf-mini-tab {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 7px 6px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  line-height: 1.3;
+}
+.wf-showcase-grid .wf-mini-tab[aria-selected="true"] {
+  background: #fff;
+  color: var(--ink-primary);
+  box-shadow: 0 1px 2px rgba(24, 26, 27, 0.08);
+}
+.wf-showcase-grid .wf-mini-panel {
+  background: #F4F6FB;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 14px 14px 12px;
+  min-height: 148px;
+}
+.wf-showcase-grid .wf-card-v5:nth-child(2) .wf-mini-panel { background: #F3F7FC; }
+.wf-showcase-grid .wf-card-v5:nth-child(3) .wf-mini-panel { background: #F2F8F6; }
+.wf-showcase-grid .wf-mini-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(24, 26, 27, 0.06);
+}
+.wf-showcase-grid .wf-mini-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-primary);
+}
+.wf-showcase-grid .wf-mini-status {
+  flex: none;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--accent-text);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.wf-showcase-grid .wf-mini-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wf-showcase-grid .wf-mini-row {
+  display: grid;
+  grid-template-columns: minmax(58px, max-content) minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.wf-showcase-grid .wf-mini-row dt {
+  color: var(--ink-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.wf-nowrap { white-space: nowrap; }
+.wf-showcase-grid .wf-mini-row dd {
+  color: var(--ink-primary);
+  text-align: left;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.wf-showcase-grid .wf-card-foot {
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+  display: flex;
+}
+.wf-showcase-grid .wf-detail-link {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--ink-primary);
+  padding-bottom: 2px;
+  border-radius: 0;
+}
+.wf-showcase-grid .wf-detail-link:hover {
+  color: var(--accent-text);
+  border-color: var(--accent-text);
+  transform: none;
+}
+
+@media (max-width: 960px) {
+  .wf-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .wf-showcase-grid .wf-card-title {
+    min-height: 0;
+  }
+  .wf-showcase-grid .wf-preview-card {
+    padding: 22px;
+  }
+}
+@media (max-width: 640px) {
+  #workflows .wf-sec-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  #workflows .wf-sec-eyebrow {
+    margin-bottom: 16px;
+  }
+  .wf-showcase-grid .wf-card-top {
+    flex-wrap: wrap;
+  }
+  .wf-showcase-grid .wf-mini-head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) { .wf-lead-br { display: none; } }
