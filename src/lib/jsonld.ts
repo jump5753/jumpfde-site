@@ -5,6 +5,29 @@ import { t } from './i18n';
 const ORG_ID = `${SITE_URL}/#organization`;
 const PERSON_ID = `${SITE_URL}/#founder`;
 const SITE_ID = `${SITE_URL}/#website`;
+const OG_IMAGE = absoluteUrl('/og-jumpfde.png');
+/** Site-wide content date. Kept identical to the sitemap <lastmod> (astro.config.mjs). */
+export const SITE_UPDATED = '2026-12-28';
+
+// 页面常把 SEO title 直接当实体名传进来，带着「| JumpFDE」「｜JumpFDE 改造洞察」这类站名后缀。
+// 实体名与面包屑名只要页面本身的名字，站名属于 Organization / WebSite，不该混进去。
+export function stripSiteSuffix(name: string): string {
+  return name.replace(/\s*[|｜]\s*JumpFDE(?:\s+[^|｜]+)?\s*$/i, '').trim() || name;
+}
+
+const lang = (locale: Locale) => (locale === 'zh' ? 'zh-Hans' : 'en');
+
+const speakable = {
+  '@type': 'SpeakableSpecification',
+  cssSelector: ['h1', '.geo-answer'],
+};
+
+const pageImage = {
+  '@type': 'ImageObject',
+  url: OG_IMAGE,
+  width: 1200,
+  height: 630,
+};
 
 export function organization() {
   return {
@@ -12,13 +35,19 @@ export function organization() {
     '@id': ORG_ID,
     name: BRAND,
     url: SITE_URL + '/',
-    logo: absoluteUrl('/favicon.svg'),
+    logo: {
+      '@type': 'ImageObject',
+      '@id': `${SITE_URL}/#logo`,
+      url: absoluteUrl('/favicon.svg'),
+      contentUrl: absoluteUrl('/favicon.svg'),
+      caption: BRAND,
+    },
     email: CONTACT.email,
     description:
       'Enterprise FDE AI transformation and custom workflow delivery for export, cross-border e-commerce, and agency operations teams, connecting lead gen, CRM, warehousing, and product-testing workflows.',
     founder: { '@id': PERSON_ID },
     sameAs: [CONTACT.github, CONTACT.x],
-    image: absoluteUrl('/favicon.svg'),
+    image: { '@id': `${SITE_URL}/#logo` },
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'sales',
@@ -115,7 +144,7 @@ export async function service(locale: Locale) {
   return {
     '@type': 'Service',
     '@id': `${SITE_URL}/#service`,
-    name: zh ? '企业 FDE AI 改造与自动化服务｜JumpFDE' : 'Enterprise FDE AI Transformation & Automation | JumpFDE',
+    name: zh ? '企业 FDE AI 改造与自动化服务' : 'Enterprise FDE AI Transformation & Automation',
     serviceType: 'Enterprise FDE AI consulting and forward-deployed workflow automation',
     provider: { '@id': ORG_ID },
     areaServed: 'Worldwide',
@@ -165,12 +194,15 @@ export async function homeGraph(locale: Locale) {
     '@type': 'WebPage',
     '@id': `${url}#webpage`,
     url,
-    name: t(locale).meta.homeTitle,
+    name: stripSiteSuffix(t(locale).meta.homeTitle),
     description: t(locale).meta.homeDesc,
-    inLanguage: locale === 'zh' ? 'zh-Hans' : 'en',
+    inLanguage: lang(locale),
+    datePublished: SITE_UPDATED,
+    dateModified: SITE_UPDATED,
     isPartOf: { '@id': SITE_ID },
     about: { '@id': ORG_ID },
-    primaryImageOfPage: absoluteUrl('/favicon.svg'),
+    primaryImageOfPage: pageImage,
+    speakable,
   };
   return {
     '@context': 'https://schema.org',
@@ -187,6 +219,21 @@ export function workflowGraph(
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: stripSiteSuffix(w.title),
+        description: w.summary,
+        inLanguage: lang(locale),
+        datePublished: SITE_UPDATED,
+        dateModified: SITE_UPDATED,
+        isPartOf: { '@id': SITE_ID },
+        about: { '@id': ORG_ID },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+        primaryImageOfPage: pageImage,
+        mainEntity: { '@id': `${url}#workflow` },
+      },
       {
         '@type': 'SoftwareApplication',
         '@id': url + '#workflow',
@@ -216,6 +263,8 @@ export function workflowGraph(
         ],
       },
       organization(),
+      person(),
+      website(locale),
     ],
   };
 }
@@ -226,10 +275,17 @@ export function catalogGraph(locale: Locale, items: { slug: string; title: strin
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      organization(),
+      person(),
+      website(locale),
       {
         '@type': 'CollectionPage',
-        '@id': url,
-        name: t(locale).meta.catalogTitle,
+        '@id': `${url}#webpage`,
+        url,
+        name: stripSiteSuffix(t(locale).meta.catalogTitle),
+        datePublished: SITE_UPDATED,
+        dateModified: SITE_UPDATED,
+        primaryImageOfPage: pageImage,
         description: t(locale).meta.catalogDesc,
         inLanguage: zh ? 'zh-Hans' : 'en',
         isPartOf: { '@id': SITE_ID },
@@ -267,7 +323,7 @@ export function breadcrumbList(crumbs: Crumb[], pageUrl?: string) {
     itemListElement: crumbs.map((c, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
-      name: c.name,
+      name: stripSiteSuffix(c.name),
       item: absoluteUrl(c.url),
     })),
   };
@@ -294,12 +350,16 @@ export function subpageGraph(opts: {
       '@type': opts.pageType ?? 'WebPage',
       '@id': `${absoluteUrl(opts.url)}#webpage`,
       url: absoluteUrl(opts.url),
-      name: opts.name,
+      name: stripSiteSuffix(opts.name),
       description: opts.description,
-      inLanguage: opts.locale === 'zh' ? 'zh-Hans' : 'en',
+      inLanguage: lang(opts.locale),
+      datePublished: opts.article?.datePublished ?? SITE_UPDATED,
+      dateModified: opts.article?.dateModified ?? opts.article?.datePublished ?? SITE_UPDATED,
       isPartOf: { '@id': SITE_ID },
       about: { '@id': ORG_ID },
       breadcrumb: { '@id': `${absoluteUrl(opts.url)}#breadcrumb` },
+      primaryImageOfPage: pageImage,
+      speakable,
     },
   ];
 
@@ -307,7 +367,7 @@ export function subpageGraph(opts: {
     graph.push({
       '@type': 'Service',
       '@id': `${absoluteUrl(opts.url)}#service`,
-      name: opts.service.name,
+      name: stripSiteSuffix(opts.service.name),
       serviceType: opts.service.serviceType,
       description: opts.service.description,
       provider: { '@id': ORG_ID },
@@ -331,6 +391,7 @@ export function subpageGraph(opts: {
       author: { '@id': PERSON_ID },
       publisher: { '@id': ORG_ID },
       mainEntityOfPage: { '@id': `${absoluteUrl(opts.url)}#webpage` },
+      image: OG_IMAGE,
       ...(opts.article.keywords?.length ? { keywords: opts.article.keywords.join(', ') } : {}),
     });
   }

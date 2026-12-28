@@ -29,11 +29,12 @@ const all = zh ? '全部' : 'All';
         <div class="subpage-head-grid">
           <div>
             <h1>{ui.catalog.pageTitle}</h1>
-            <p class="subpage-lead">
+            <p class="subpage-lead geo-answer">
               {zh
                 ? '按业务域与人工介入方式浏览可复用工作流蓝图。每条均明确输入来源、草稿写入、人工复核节点和试点验收口径。'
                 : 'Browse reusable workflow blueprints by business area and human review mode. Every entry specifies inputs, draft writes, review gates, and pilot criteria.'}
             </p>
+            <p class="hero-updated">{zh ? '更新于 2026-12-28' : 'Updated 2026-12-28'}</p>
           </div>
           <div class="count-pill">
             <b>{String(workflows.length).padStart(2, '0')}</b>

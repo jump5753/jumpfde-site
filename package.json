@@ -8,7 +8,8 @@
     "build": "astro build && node scripts/check-locale-links.mjs",
     "preview": "astro preview",
     "check:links": "node scripts/check-locale-links.mjs",
-    "indexnow": "node scripts/indexnow-submit.mjs"
+    "indexnow": "node scripts/indexnow-submit.mjs",
+    "geo:score": "node scripts/geo-score.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

@@ -13,13 +13,14 @@ const path = neutralPath(Astro.url.pathname);
 const canonical = absoluteUrl(localePath(locale, path));
 const enUrl = absoluteUrl(localePath('en', path));
 const zhUrl = absoluteUrl(localePath('zh', path));
-const ogImage = absoluteUrl(locale === 'zh' ? '/og-zh.png' : '/og-en.png');
+const ogImage = absoluteUrl('/og-jumpfde.png');
 const ui = t(locale);
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
+<meta name="author" content="junbaby" />
 <link rel="canonical" href={canonical} />
 <link rel="alternate" hreflang="en" href={enUrl} />
 <link rel="alternate" hreflang="zh-Hans" href={zhUrl} />
@@ -46,4 +47,5 @@ const ui = t(locale);
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={title} />
 <meta name="generator" content={Astro.generator} />

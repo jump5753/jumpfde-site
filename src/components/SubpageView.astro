@@ -51,7 +51,10 @@ const secondary = page.kind === 'article' || page.kind === 'resource'
     eyebrow={t(page.eyebrow)}
     title={t(page.title)}
     lead={t(page.lead)}
-    chips={(page.chips ?? []).map(t)}
+    chips={[
+      ...(page.chips ?? []).map(t),
+      ...((page.chips ?? []).some((c) => /updated|更新于/i.test(t(c))) ? [] : [zh ? '更新于 2026-12-28' : 'Updated 2026-12-28']),
+    ]}
     primaryCta={{ label: zh ? '预约试点' : 'Book a pilot', href: contact }}
     secondaryCta={secondary}
   />

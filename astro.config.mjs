@@ -19,6 +19,11 @@ export default defineConfig({
         defaultLocale: 'en',
         locales: { en: 'en', 'zh': 'zh-Hans' },
       },
+      // Same date as JSON-LD dateModified (SITE_UPDATED in src/lib/jsonld.ts).
+      serialize(item) {
+        item.lastmod = '2026-12-28';
+        return item;
+      },
     }),
   ],
   vite: { plugins: [tailwindcss()] },

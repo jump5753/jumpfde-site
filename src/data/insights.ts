@@ -172,7 +172,7 @@ export const insightPages: PageDef[] = articles.map((a) => {
     eyebrow: { en: 'Insights · ' + a.category.en, zh: '改造洞察 · ' + a.category.zh },
     title: a.title,
     lead: a.lead,
-    chips: [a.category, l('Updated Dec 2026', '2026 年 12 月更新'), l('By junbaby', '作者 junbaby')],
+    chips: [a.category, l('Updated 2026-12-28', '更新于 2026-12-28'), l('By junbaby', '作者 junbaby')],
     crumbs: [HOME, INS, { name: a.title, path }],
     blocks: a.sections.map((s) => ({ type: 'prose', title: s.h, paragraphs: s.p, callout: s.callout })),
     faqs: a.faqs,
