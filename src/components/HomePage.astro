@@ -466,19 +466,41 @@ const guideItems = zh
   <!-- Hero -->
   <section class="hero-wrap" aria-labelledby="hero-title">
     <div class="hero-panel">
-      <div class="hero-ambient hero-ambient-left" aria-hidden="true">
-        <div class="hero-band b1"></div>
-        <div class="hero-band b2"></div>
-        <div class="hero-band b3"></div>
-        <div class="hero-band b4"></div>
-        <div class="hero-band b5"></div>
+      <div class="hero-flank hero-flank-left" aria-hidden="true">
+        <div class="flank-layer flank-layer-back">
+          <span class="flank-aura aura-a"></span>
+          <span class="flank-aura aura-b"></span>
+          <span class="flank-aura aura-c"></span>
+          <span class="flank-dots"></span>
+        </div>
+        <div class="flank-layer flank-layer-mid">
+          <span class="flank-rail"><span class="flank-bead-track"><span class="flank-bead"></span></span><span class="flank-node n1"></span><span class="flank-node n2"></span><span class="flank-node n3"></span></span>
+          <div class="flank-tile t1"><span class="flank-sheen"></span></div>
+          <div class="flank-tile t2"><span class="flank-sheen"></span><span class="flank-ui"><i class="ui-dot"></i><i class="ui-bar w-a"></i><i class="ui-bar w-b"></i><i class="ui-bar w-c"></i></span></div>
+        </div>
+        <div class="flank-layer flank-layer-front">
+          <div class="flank-tile t3"><span class="flank-sheen"></span></div>
+          <div class="flank-tile t4"><span class="flank-sheen"></span></div>
+          <div class="flank-tile t5"><span class="flank-sheen"></span><span class="flank-ring"></span></div>
+        </div>
       </div>
-      <div class="hero-ambient hero-ambient-right" aria-hidden="true">
-        <div class="hero-band b2"></div>
-        <div class="hero-band b5"></div>
-        <div class="hero-band b4"></div>
-        <div class="hero-band b1"></div>
-        <div class="hero-band b3"></div>
+      <div class="hero-flank hero-flank-right" aria-hidden="true">
+        <div class="flank-layer flank-layer-back">
+          <span class="flank-aura aura-a"></span>
+          <span class="flank-aura aura-b"></span>
+          <span class="flank-aura aura-c"></span>
+          <span class="flank-dots"></span>
+        </div>
+        <div class="flank-layer flank-layer-mid">
+          <span class="flank-rail"><span class="flank-bead-track"><span class="flank-bead"></span></span><span class="flank-node n1"></span><span class="flank-node n2"></span><span class="flank-node n3"></span></span>
+          <div class="flank-tile t1"><span class="flank-sheen"></span></div>
+          <div class="flank-tile t2"><span class="flank-sheen"></span></div>
+        </div>
+        <div class="flank-layer flank-layer-front">
+          <div class="flank-tile t3"><span class="flank-sheen"></span><span class="flank-ui"><i class="ui-dot"></i><i class="ui-bar w-a"></i><i class="ui-bar w-b"></i><i class="ui-bar w-c"></i></span></div>
+          <div class="flank-tile t4"><span class="flank-sheen"></span></div>
+          <div class="flank-tile t5"><span class="flank-sheen"></span><span class="flank-ring"></span></div>
+        </div>
       </div>
 
       <div class="hero-content">
@@ -1088,4 +1110,33 @@ const guideItems = zh
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   updatePageGuide();
+  // Hero flank parallax (desktop fine pointer, respects reduced motion)
+  const heroPanel = document.querySelector<HTMLElement>('.hero-panel');
+  if (heroPanel && heroPanel.querySelector('.hero-flank')) {
+    const rmq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const fineq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let tx = 0, ty = 0, cx = 0, cy = 0, pRaf = 0;
+    const apply = () => {
+      heroPanel.style.setProperty('--flank-x', cx.toFixed(4));
+      heroPanel.style.setProperty('--flank-y', cy.toFixed(4));
+    };
+    const tick = () => {
+      cx += (tx - cx) * 0.075;
+      cy += (ty - cy) * 0.075;
+      if (Math.abs(tx - cx) < 0.001 && Math.abs(ty - cy) < 0.001) { cx = tx; cy = ty; pRaf = 0; apply(); return; }
+      apply();
+      pRaf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!pRaf) pRaf = requestAnimationFrame(tick); };
+    heroPanel.addEventListener('pointermove', (e) => {
+      if (rmq.matches || !fineq.matches || e.pointerType === 'touch') return;
+      const r = heroPanel.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+      ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      kick();
+    }, { passive: true });
+    const reset = () => { tx = 0; ty = 0; kick(); };
+    heroPanel.addEventListener('pointerleave', reset);
+    rmq.addEventListener?.('change', () => { if (rmq.matches) reset(); });
+  }
 </script>
