@@ -4205,3 +4205,103 @@ html[lang^="zh"] .hero-title {
 }
 
 @media (max-width: 640px) { .wf-lead-br { display: none; } }
+
+/* Manufacturing & industrial trade: 10 business domains + guarantees */
+.domains-more {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2563EB;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.home-diagram {
+  margin: 0 0 28px;
+  border: 1px solid #E2E8F0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #F8FAFC;
+}
+.home-diagram img { display: block; width: 100%; height: auto; }
+.home-diagram figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid #E2E8F0;
+  background: #fff;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #475569;
+}
+.home-diagram-tag {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  font-size: 12px;
+  font-weight: 600;
+}
+.home-diagram-cadence { margin: 32px 0 0; }
+.domains-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.domain-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 16px 20px;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.domain-card:hover { border-color: #BFDBFE; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08); transform: translateY(-2px); }
+.domain-num {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #EFF6FF;
+  color: #2563EB;
+  font-size: 12px;
+  font-weight: 700;
+}
+.domain-card h3 { margin: 4px 0 0; font-size: 16px; line-height: 1.35; color: #0F172A; }
+.domain-card p { margin: 0; font-size: 13px; line-height: 1.6; color: #475569; }
+.guarantee-heading { margin: 40px 0 16px; font-size: 22px; color: #0F172A; }
+.guarantee-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.guarantee-card {
+  padding: 20px 18px;
+  border-radius: 14px;
+  background: #0F172A;
+  color: #fff;
+}
+.guarantee-num { font-size: 12px; font-weight: 700; color: #93C5FD; letter-spacing: 0.04em; }
+.guarantee-card h4 { margin: 10px 0 8px; font-size: 16px; line-height: 1.4; color: #fff; }
+.guarantee-card p { margin: 0; font-size: 13px; line-height: 1.65; color: #CBD5E1; }
+.cmp-table { min-width: 980px; }
+@media (max-width: 1100px) {
+  .domains-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .guarantee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .domains-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .guarantee-grid { grid-template-columns: 1fr; }
+  .home-diagram { overflow-x: auto; }
+  .home-diagram img { min-width: 640px; }
+  .domains-more { white-space: normal; }
+}
+@media (max-width: 420px) {
+  .domains-grid { grid-template-columns: 1fr; }
+}

@@ -6,13 +6,19 @@ interface Props { locale: Locale; blocks: Block[]; article?: boolean }
 const { locale, blocks, article = false } = Astro.props;
 const t = (v: { en: string; zh: string }) => v[locale];
 const href = (h: string) => (h.startsWith('#') || h.startsWith('http') ? h : localePath(locale, h.split('#')[0]) + (h.includes('#') ? '#' + h.split('#')[1] : ''));
+const zh = locale === 'zh';
 const colsClass = (n?: number) => (n === 2 ? 'sub-grid-2' : n === 4 ? 'sub-grid-4' : 'sub-grid-3');
 ---
 {article ? (
   <section class="sub-section">
     <div class="container">
       <div class="sub-article-body">
-        {blocks.map((b) => b.type === 'prose' && (
+        {blocks.map((b) => b.type === 'diagram' ? (
+          <figure class="sub-diagram">
+            <img src={t(b.src)} alt={t(b.alt)} width={b.width} height={b.height} loading="lazy" decoding="async" />
+            <figcaption><span class="sub-diagram-tag">{zh ? '流程示意图 / Workflow Diagram' : 'Workflow Diagram / 流程示意图'}</span> {t(b.caption)}</figcaption>
+          </figure>
+        ) : b.type === 'prose' && (
           <div class="sub-article-section">
             <h2>{t(b.title)}</h2>
             {b.paragraphs.map((p) => <p>{t(p)}</p>)}
@@ -98,6 +104,13 @@ const colsClass = (n?: number) => (n === 2 ? 'sub-grid-2' : n === 4 ? 'sub-grid-
           {b.note && <p class="sub-benchmark-note">{t(b.note)}</p>}
         </>
       )}
+
+      {b.type === 'diagram' && (
+          <figure class="sub-diagram">
+            <img src={t(b.src)} alt={t(b.alt)} width={b.width} height={b.height} loading="lazy" decoding="async" />
+            <figcaption><span class="sub-diagram-tag">{zh ? '流程示意图 / Workflow Diagram' : 'Workflow Diagram / 流程示意图'}</span> {t(b.caption)}</figcaption>
+          </figure>
+        )}
 
       {b.type === 'metrics' && (
         <>

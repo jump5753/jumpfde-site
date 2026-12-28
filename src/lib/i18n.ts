@@ -142,7 +142,7 @@ export const ui = {
         },
         {
           q: 'How do we get started?',
-          a: 'Send a short email to zhangjun4061@gmail.com describing one repetitive workflow, the systems involved, and rough weekly volume. I will reply directly with targeted questions and whether a pilot makes sense.',
+          a: 'Send 2 redacted documents or spreadsheets — we will run a real-sample demo first. Email zhangjun4061@gmail.com with the files, the systems involved and rough weekly volume; after a 3–5 day process diagnosis, a real-sample demo usually takes 1–2 weeks.',
         },
       ],
     },
@@ -176,7 +176,7 @@ export const ui = {
     },
     meta: {
       homeTitle: 'Enterprise FDE AI Transformation & Automation | JumpFDE',
-      homeDesc: 'AI consulting and forward-deployed delivery for export, cross-border e-commerce, and agency operations teams, connecting lead gen, CRM, warehousing, and product-testing workflows.',
+      homeDesc: 'AI consulting and forward-deployed delivery for export, cross-border e-commerce and agency operations teams, plus AI digital employees across 10 business domains for manufacturing and industrial-trade companies.',
       catalogTitle: 'Workflow Products | JumpFDE',
       catalogDesc: 'Reusable AI workflow blueprints for inquiry triage, multilingual SKU listings, and SEO/GEO growth pipelines, each with review points and acceptance checks.',
     },
@@ -322,7 +322,7 @@ export const ui = {
         },
         {
           q: '第一步怎么开始合作？',
-          a: '发一封简短邮件到 zhangjun4061@gmail.com，说明一条你每周最耗时的流程、涉及的系统以及大概单量。我会直接回复需要补充的问题，并判断是否值得先做一条小试点。',
+          a: '发两张脱敏单据 / 表格，先跑一遍真样本 Demo 给你看。把文件、涉及的系统和大概每周单量发到 zhangjun4061@gmail.com；经过 3–5 天流程诊断后，真样本 Demo 通常需要 1–2 周。',
         },
       ],
     },
@@ -356,7 +356,7 @@ export const ui = {
     },
     meta: {
       homeTitle: '企业 FDE AI 改造与自动化服务｜JumpFDE',
-      homeDesc: '为外贸、跨境电商与代运营团队提供 AI 咨询与落地交付，连接获客、CRM、仓储和测品工作流。',
+      homeDesc: '为外贸、跨境电商与代运营团队提供 AI 咨询与落地交付，连接获客、CRM、仓储和测品工作流；为制造与工贸企业搭建覆盖 10 大业务域的 AI 数字化员工。',
       catalogTitle: '工作流产品 | JumpFDE',
       catalogDesc: '可复用的 AI 工作流蓝图：询盘跟进、多语言商品上新、SEO/GEO 内容增长，每条都包含复核节点与验收指标。',
     },

@@ -38,6 +38,7 @@ const jsonLd = subpageGraph({
   article: page.article ? { headline: t(page.title), description: t(page.metaDesc), datePublished: page.article.datePublished, keywords: page.article.keywords.map(t) } : undefined,
   faqs: faqs.length ? faqs : undefined,
   itemList: itemList && itemList.length ? itemList : undefined,
+  howto: page.howto ? { name: t(page.howto.name), description: t(page.howto.description), steps: page.howto.steps.map((st) => ({ title: t(st.title), body: t(st.body) })) } : undefined,
 });
 
 const contact = localePath(locale, '/') + '#contact';
@@ -55,7 +56,7 @@ const secondary = page.kind === 'article' || page.kind === 'resource'
       ...(page.chips ?? []).map(t),
       ...((page.chips ?? []).some((c) => /updated|更新于/i.test(t(c))) ? [] : [zh ? '更新于 2026-12-28' : 'Updated 2026-12-28']),
     ]}
-    primaryCta={{ label: zh ? '预约试点' : 'Book a pilot', href: contact }}
+    primaryCta={{ label: zh ? '发两张脱敏单据，先看真样本 Demo' : 'Send 2 redacted docs for a demo', href: contact }}
     secondaryCta={secondary}
   />
   <SubpageBlocks locale={locale} blocks={page.blocks} article={page.kind === 'article'} />

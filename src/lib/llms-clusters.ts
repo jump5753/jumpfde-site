@@ -52,6 +52,8 @@ function blockText(p: PageDef, locale: Locale): string[] {
     } else if (b.type === 'table') {
       b.rows.forEach((r) => out.push(`- ${r.map((cell) => cell[locale]).join(' | ')}`));
       out.push('');
+    } else if (b.type === 'diagram') {
+      out.push(`![${b.alt[locale]}](${SITE_URL}${b.src[locale]})`, '', b.caption[locale], '');
     } else if (b.type === 'metrics') {
       b.items.forEach((m) => out.push(`- ${m.value[locale]}: ${m.label[locale]}`));
       if (b.note) out.push('', b.note[locale]);

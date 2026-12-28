@@ -76,6 +76,14 @@ const isActive = (targetPath: string) => {
               <span aria-hidden="true">↗</span>
             </a>
           </div>
+          <div class="mega-bottom-bar mega-industrial-bar">
+            <span class="mega-heading">{nav.services.industrialHeading}</span>
+            <div class="mega-industrial-links">
+              {nav.services.industrialItems.map((item) => (
+                <a class="mega-link" href={item.href}>{item.label}</a>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -167,6 +175,10 @@ const isActive = (targetPath: string) => {
         <div class="mobile-acc-group">
           <span class="mobile-acc-heading">{nav.services.generalHeading}</span>
           <a href={nav.services.generalItem.href}>{nav.services.generalItem.label} ↗</a>
+        </div>
+        <div class="mobile-acc-group">
+          <span class="mobile-acc-heading">{nav.services.industrialHeading}</span>
+          {nav.services.industrialItems.map((item) => <a href={item.href}>{item.label}</a>)}
         </div>
       </div>
     </details>

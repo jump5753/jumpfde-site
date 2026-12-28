@@ -44,7 +44,7 @@ export function organization() {
     },
     email: CONTACT.email,
     description:
-      'Enterprise FDE AI transformation and custom workflow delivery for export, cross-border e-commerce, and agency operations teams, connecting lead gen, CRM, warehousing, and product-testing workflows.',
+      'Enterprise FDE AI transformation and custom workflow delivery for export, cross-border e-commerce, and agency operations teams, connecting lead gen, CRM, warehousing, and product-testing workflows, plus AI digital employees across 10 business domains for manufacturing and industrial-trade companies.',
     founder: { '@id': PERSON_ID },
     sameAs: [CONTACT.github, CONTACT.x],
     image: { '@id': `${SITE_URL}/#logo` },
@@ -152,8 +152,8 @@ export async function service(locale: Locale) {
     audience: {
       '@type': 'BusinessAudience',
       audienceType: zh
-        ? '外贸企业、跨境电商卖家与代运营团队'
-        : 'Export companies, cross-border e-commerce sellers, and agency operations teams',
+        ? '外贸企业、跨境电商卖家、代运营团队，以及制造与工贸企业'
+        : 'Export companies, cross-border e-commerce sellers, agency operations teams, and manufacturing and industrial-trade companies',
     },
     description: t(locale).meta.homeDesc,
     hasOfferCatalog: {
@@ -161,6 +161,16 @@ export async function service(locale: Locale) {
       name: zh ? 'JumpFDE 合作方式与核心工作流目录' : 'JumpFDE Engagement Models & Core Workflow Catalog',
       itemListElement: [
         ...engagementOffers,
+        ...[
+          ['/services/manufacturing-trade/', zh ? '制造与工贸企业 AI 数字化员工' : 'AI digital employees for manufacturing and industrial trade', zh ? '面向工厂与工贸企业，从 1 条最痛流程开始，用脱敏真实样本验证后按业务域扩展。' : 'For factories and industrial-trade companies: start with the 1 most painful workflow, validate on redacted real samples, then extend by domain.'],
+          ['/services/digital-employees/', zh ? 'AI 数字化员工（10 大业务域）' : 'AI digital employees (10 business domains)', zh ? '报价审图、采购协同、仓储库存、订单跟单、工程资料与绘图辅助、商务与多语客服、制造与电商协同、海外独立站 SEO/GEO、出口单证与合规、内部管理协作。' : 'Quoting and drawing review, procurement, warehousing, order tracking, engineering documents, multilingual support, manufacturing and e-commerce coordination, SEO/GEO, export documents, and internal collaboration.'],
+          ['/services/quoting-drawing-review/', zh ? '报价与审图' : 'Quoting and drawing review', zh ? '从询价和图纸提取规格，按企业规则计算并生成报价草稿，超常规项标红转人工。' : 'Extract specs from RFQs and drawings, calculate by company rules and draft quotes, flagging unusual items for review.'],
+          ['/services/procurement-warehousing/', zh ? '采购与仓储协同' : 'Procurement and warehousing coordination', zh ? '汇总缺料、整理供应商回价、记录库存流水，差异交采购与仓管确认。' : 'Summarize shortages, collate supplier quotes and log stock movements, with differences confirmed by staff.'],
+          ['/services/order-tracking-export-docs/', zh ? '跟单与出口单证' : 'Order tracking and export documents', zh ? '跟踪订单节点、起草进度回复，并核对发票、装箱单与报关资料。' : 'Track order milestones, draft progress replies and cross-check invoices, packing lists and customs data.'],
+        ].map(([path, name, description]) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name, description, url: absoluteUrl(localePath(locale, path)), provider: { '@id': ORG_ID } },
+        })),
         ...workflows.map((w) => ({
           '@type': 'Offer',
           itemOffered: {
@@ -206,7 +216,19 @@ export async function homeGraph(locale: Locale) {
   };
   return {
     '@context': 'https://schema.org',
-    '@graph': [organization(), person(), website(locale), webPage, await service(locale), faqPage(locale)],
+    '@graph': [organization(), person(), website(locale), webPage, await service(locale), faqPage(locale), howToNode(locale, localePath(locale, '/'), locale === 'zh'
+      ? { name: '如何与 JumpFDE 启动 AI 工作流试点', description: '四个步骤：3–5 天流程诊断，1–2 周真样本 Demo，3–6 周轻装上线与验收，跑顺后按业务域扩展。', steps: [
+          { title: '流程诊断 · 3–5 天', body: '和一线团队一起看真实单据、表格与系统，选出最痛的 1 条流程。' },
+          { title: '真样本 Demo · 1–2 周', body: '用你发来的两张脱敏单据或表格跑一遍 Demo，逐项对数。' },
+          { title: '轻装上线与验收 · 3–6 周', body: '接入现有系统，并行试跑，按基线验收并交接。' },
+          { title: '跑顺后按域扩展', body: '第一条流程稳定后，按业务域扩展到下一个场景。' },
+        ]}
+      : { name: 'How to start an AI workflow pilot with JumpFDE', description: 'Four steps: 3–5 days of process diagnosis, 1–2 weeks for a real-sample demo, 3–6 weeks for light go-live and acceptance, then extension by business domain.', steps: [
+          { title: 'Process diagnosis · 3–5 days', body: 'Review real documents, sheets and systems with the team and pick the 1 most painful workflow.' },
+          { title: 'Real-sample demo · 1–2 weeks', body: 'Run a demo on the 2 redacted documents or spreadsheets you send and check results item by item.' },
+          { title: 'Light go-live and acceptance · 3–6 weeks', body: 'Connect existing systems, run in parallel, accept against the baseline and hand over.' },
+          { title: 'Extend by domain once stable', body: 'After the first workflow is stable, extend to the next business domain.' },
+        ] })],
   };
 }
 
@@ -329,6 +351,17 @@ export function breadcrumbList(crumbs: Crumb[], pageUrl?: string) {
   };
 }
 
+export function howToNode(locale: Locale, url: string, howto: { name: string; description: string; steps: { title: string; body: string }[] }) {
+  return {
+    '@type': 'HowTo',
+    '@id': `${absoluteUrl(url)}#howto`,
+    name: howto.name,
+    description: howto.description,
+    inLanguage: lang(locale),
+    step: howto.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.title, text: st.body })),
+  };
+}
+
 export function subpageGraph(opts: {
   locale: Locale;
   url: string;
@@ -340,6 +373,7 @@ export function subpageGraph(opts: {
   article?: { headline: string; description: string; datePublished: string; dateModified?: string; keywords?: string[] };
   faqs?: Array<{ q: string; a: string }>;
   itemList?: Array<{ name: string; url: string }>;
+  howto?: { name: string; description: string; steps: { title: string; body: string }[] };
 }) {
   const graph: Record<string, unknown>[] = [
     organization(),
@@ -407,6 +441,8 @@ export function subpageGraph(opts: {
       })),
     });
   }
+
+  if (opts.howto) graph.push(howToNode(opts.locale, opts.url, opts.howto));
 
   if (opts.itemList?.length) {
     graph.push({

@@ -31,6 +31,7 @@ const {
   handoverPackage,
   engagements,
   comparisonRows,
+  domainsSection,
 } = getHomeData(locale);
 ---
 <BaseLayout locale={locale} title={ui.meta.homeTitle} description={ui.meta.homeDesc} jsonLd={jsonLd}>
@@ -448,7 +449,7 @@ const {
                       <li>{bl}</li>
                     ))}
                   </ul>
-                  <a class="svc-cta" href="#contact">{zh ? '围绕该板块预约试点沟通 →' : 'Scope a pilot in this track →'}</a>
+                  <a class="svc-cta" href="#contact">{zh ? '发两张脱敏单据，先看真样本 Demo →' : 'Send 2 redacted docs for a demo →'}</a>
                 </div>
 
                 <div class="svc-flow" aria-label={zh ? '服务工作流示意图' : 'Service flow diagram'}>
@@ -550,6 +551,46 @@ const {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manufacturing & industrial trade: 10 business domains + 4 guarantees -->
+      <section class="section-block" id="domains" aria-labelledby="domains-sec-title">
+        <div class="container">
+          <div class="sec-head">
+            <div class="sec-head-copy">
+              <span class="eyebrow-pill eyebrow-light">{domainsSection.eyebrow}</span>
+              <h2 id="domains-sec-title">{domainsSection.title}</h2>
+              <p>{domainsSection.lead}</p>
+            </div>
+            <a class="domains-more" href={domainsSection.moreHref}>{domainsSection.more}</a>
+          </div>
+
+          <figure class="home-diagram">
+            <img src={domainsSection.diagram} alt={domainsSection.diagramAlt} width="1200" height="760" loading="lazy" decoding="async" />
+            <figcaption><span class="home-diagram-tag">{zh ? '流程示意图 / Workflow Diagram' : 'Workflow Diagram / 流程示意图'}</span> {domainsSection.diagramCaption}</figcaption>
+          </figure>
+
+          <div class="domains-grid">
+            {domainsSection.items.map((d) => (
+              <a class="domain-card" href={d[3]}>
+                <span class="domain-num">{d[0]}</span>
+                <h3>{d[1]}</h3>
+                <p>{d[2]}</p>
+              </a>
+            ))}
+          </div>
+
+          <h3 class="guarantee-heading">{domainsSection.guaranteeTitle}</h3>
+          <div class="guarantee-grid">
+            {domainsSection.guarantees.map((g) => (
+              <article class="guarantee-card">
+                <span class="guarantee-num">{g[0]}</span>
+                <h4>{g[1]}</h4>
+                <p>{g[2]}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -758,6 +799,12 @@ const {
             </div>
           </div>
 
+
+          <figure class="home-diagram home-diagram-cadence">
+            <img src={domainsSection.cadenceDiagram} alt={domainsSection.cadenceAlt} width="1200" height="560" loading="lazy" decoding="async" />
+            <figcaption><span class="home-diagram-tag">{zh ? '流程示意图 / Workflow Diagram' : 'Workflow Diagram / 流程示意图'}</span> {domainsSection.cadenceCaption}</figcaption>
+          </figure>
+
           <!-- 3 Acceptance Pillars + Expandable Handover Package Drawer -->
           <div class="acc-wrap">
             <h3 class="acc-heading">{L.accTitle}</h3>
@@ -840,7 +887,7 @@ const {
                 <thead>
                   <tr>
                     {L.cmpCols.map((col, idx) => (
-                      <th scope="col" class={idx === 3 ? 'is-highlight' : undefined}>{col}</th>
+                      <th scope="col" class={idx === L.cmpCols.length - 1 ? 'is-highlight' : undefined}>{col}</th>
                     ))}
                   </tr>
                 </thead>
@@ -850,7 +897,8 @@ const {
                       <th scope="row">{row[0]}</th>
                       <td>{row[1]}</td>
                       <td>{row[2]}</td>
-                      <td class="is-highlight">{row[3]}</td>
+                      {row.slice(3, -1).map((cell) => <td>{cell}</td>)}
+                      <td class="is-highlight">{row[row.length - 1]}</td>
                     </tr>
                   ))}
                 </tbody>

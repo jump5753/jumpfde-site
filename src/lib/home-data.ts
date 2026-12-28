@@ -26,12 +26,12 @@ export function getHomeData(locale: Locale) {
 
   const L = zh
     ? {
-        eyebrow: '企业 FDE AI · 外贸、跨境电商与代运营团队',
+        eyebrow: '企业 FDE AI · 外贸、跨境电商、代运营与制造工贸',
         h1a: '把一线经验，',
         h1b: '变成团队的 AI 工作流。',
-        lead: '为外贸、跨境电商与代运营团队提供 AI 咨询与落地交付，连接获客、CRM、仓储和测品工作流。',
+        lead: '为外贸、跨境电商与代运营团队提供 AI 咨询与落地交付，连接获客、CRM、仓储和测品工作流；也为制造与工贸企业搭建覆盖 10 大业务域的 AI 数字化员工。',
         cta1: '体验三条工作流',
-        cta2: '聊聊你的业务',
+        cta2: '发两张脱敏单据，先看真样本 Demo',
         shortcuts: [
           { num: '01', label: '外贸询盘与 CRM', href: '#wf-inquiry-crm-handoff' },
           { num: '02', label: '多语言 SKU 上新', href: '#wf-multilingual-sku-listing' },
@@ -103,7 +103,7 @@ export function getHomeData(locale: Locale) {
         methodEyebrow: '06 / 交付方法与验收标准',
         methodTitle: '从梳理现状，到团队独立接手。',
         methodLead: '点击展开每一步的交付动作与周期；下方列出上线前必须通过的三项验收支柱与完整交接包样例。',
-        methodCta: '预约试点沟通',
+        methodCta: '发两张脱敏单据，先跑真样本 Demo',
         accTitle: '上线前，一起验收这三件事。',
         accDrawerBtn: '展开查看试点验收清单与交接包样例',
         accDrawerClose: '收起交接包样例',
@@ -112,17 +112,17 @@ export function getHomeData(locale: Locale) {
         engLead: '提供两种清晰定界的合作方式，并附通用 SaaS、传统外包与企业 FDE AI 交付的直接对照。',
         cmpTitle: '选型对照：通用 SaaS vs 传统外包 vs JumpFDE FDE AI',
         cmpLead: '方便业务与采购负责人在一分钟内判断哪种方式更贴合当前阶段。',
-        cmpCols: ['对比维度', '通用 SaaS 工具', '传统软件外包', 'JumpFDE 企业 FDE AI'],
+        cmpCols: ['对比维度', '通用 SaaS 工具', '传统软件外包', '通用 AI 聊天 / 桌面助手', 'JumpFDE 企业 FDE AI'],
         faqTitle: '上线前最常问的八个问题。',
         faqLead: '关于报价方式、交付周期、数据安全、人工复核与团队交接，这里直接说清楚。',
       }
     : {
-        eyebrow: 'Enterprise FDE AI · Export, cross-border & agency ops teams',
+        eyebrow: 'Enterprise FDE AI · Export, cross-border, agency & manufacturing teams',
         h1a: 'Turn frontline know-how',
         h1b: 'into team AI workflows.',
-        lead: 'AI consulting and forward-deployed delivery for export, cross-border e-commerce, and agency operations teams, connecting lead gen, CRM, warehousing, and product-testing workflows.',
+        lead: 'AI consulting and forward-deployed delivery for export, cross-border e-commerce, and agency operations teams, connecting lead gen, CRM, warehousing, and product-testing workflows, plus AI digital employees across 10 business domains for manufacturing and industrial-trade companies.',
         cta1: 'Explore three workflows',
-        cta2: 'Discuss your process',
+        cta2: 'Send 2 redacted docs for a demo',
         shortcuts: [
           { num: '01', label: 'Inquiry & CRM Triage', href: '#wf-inquiry-crm-handoff' },
           { num: '02', label: 'Multilingual SKU Prep', href: '#wf-multilingual-sku-listing' },
@@ -194,7 +194,7 @@ export function getHomeData(locale: Locale) {
         methodEyebrow: '06 / Delivery Method & Acceptance',
         methodTitle: 'From mapping real work to full team ownership.',
         methodLead: 'Click any step in the delivery accordion to inspect actions and timelines; below are the three acceptance pillars and an expandable handover package preview.',
-        methodCta: 'Book a pilot call',
+        methodCta: 'Send 2 redacted docs for a demo',
         accTitle: 'Three things we verify together before go-live.',
         accDrawerBtn: 'Inspect acceptance checklist & sample handover package',
         accDrawerClose: 'Hide sample handover package',
@@ -203,7 +203,7 @@ export function getHomeData(locale: Locale) {
         engLead: 'Two clearly scoped engagement models, plus a direct comparison against generic SaaS and traditional custom development.',
         cmpTitle: 'Model Comparison: Generic SaaS vs. Traditional Outsourcing vs. JumpFDE FDE AI',
         cmpLead: 'A concise reference for business and procurement leads evaluating delivery options.',
-        cmpCols: ['Dimension', 'Generic SaaS', 'Traditional Outsourcing', 'JumpFDE Enterprise FDE AI'],
+        cmpCols: ['Dimension', 'Generic SaaS', 'Traditional Outsourcing', 'General AI Chat / Desktop Assistants', 'JumpFDE Enterprise FDE AI'],
         faqTitle: 'Eight questions teams ask before starting.',
         faqLead: 'Clear answers on pricing structure, delivery timeline, data security, human guardrails, and team handover.',
       };
@@ -1041,61 +1041,61 @@ export function getHomeData(locale: Locale) {
     ? [
         {
           n: '01',
-          dur: '第 1 周',
-          title: '梳理现有流程与真实样例',
-          desc: '和一线业务或运营直接过一遍真实邮件、表格与系统截图，记录当前单均耗时、高频返工点以及必须人工拍板的边界。',
-          deliverable: '产出：现状流程图 + 两周基线记录表',
+          dur: '3–5 天',
+          title: '流程诊断',
+          desc: '和一线业务或运营一起看真实单据、表格与系统，记录当前单均耗时和必须人工拍板的边界，选出最痛的 1 条流程。',
+          deliverable: '产出：现状流程图 + 试点候选清单',
         },
         {
           n: '02',
-          dur: '第 1–2 周',
-          title: '选定单点试点与验收口径',
-          desc: '挑出一条投入产出最清晰的工作流，写清输入来源、草稿写入位置、异常队列规则以及上线前如何验收，书面确认后开工。',
-          deliverable: '产出：试点规格书 + 验收检查清单',
+          dur: '1–2 周',
+          title: '真样本 Demo',
+          desc: '用你发来的两张脱敏单据或表格跑一遍可运行 Demo，和团队现在的处理结果逐项对数，确认验收口径后再进入上线。',
+          deliverable: '产出：真样本 Demo + 逐项对数记录',
         },
         {
           n: '03',
-          dur: '第 2–4 周',
-          title: '搭建集成并压测异常边界',
-          desc: '接通现有 CRM、ERP、店铺或飞书接口，重点测试缺字段、重名客户、单位冲突、小语种与接口超时等脏数据场景。',
-          deliverable: '产出：可运行试点环境 + 异常队列与日志',
+          dur: '3–6 周',
+          title: '轻装上线与验收',
+          desc: '接入现有 ERP、CRM、店铺或表格，不替换原系统；与原流程并行试跑，重点测试缺字段、冲突和异常单据，按基线验收并交接。',
+          deliverable: '产出：上线工作流 + 异常队列 + 交接包',
         },
         {
           n: '04',
-          dur: '第 4–6 周',
-          title: '并行试跑与完整文档交接',
-          desc: '与原流程并行试跑并收集团队修改点，调稳后移交源码仓库、账号配置、中文运行手册与实操录屏，附上线后稳定期答疑。',
-          deliverable: '产出：源码/账号归属 + Runbook + 团队交接',
+          dur: '跑顺之后',
+          title: '按域扩展',
+          desc: '第一条流程稳定运行后，在同一套规则、复核队列和日志底座上，按业务域扩展到报价、采购、仓储、跟单等下一个场景。',
+          deliverable: '产出：扩展路线图 + 新业务域试点',
         },
       ]
     : [
         {
           n: '01',
-          dur: 'Week 1',
-          title: 'Map real work & edge cases',
-          desc: 'Walk through real emails, sheets, and system screens with your operators to log baseline minutes, rework loops, and mandatory human sign-offs.',
-          deliverable: 'Output: Current-state map + 2-week baseline sheet',
+          dur: '3–5 days',
+          title: 'Process diagnosis',
+          desc: 'Review real documents, sheets and systems with your operators, log current handling time and mandatory human sign-offs, and pick the 1 most painful workflow.',
+          deliverable: 'Output: Current-state map + pilot candidate list',
         },
         {
           n: '02',
-          dur: 'Week 1–2',
-          title: 'Scope one measurable pilot',
-          desc: 'Select the highest-leverage workflow and lock down inputs, draft-only sync targets, exception routing, and acceptance checks before building.',
-          deliverable: 'Output: Written pilot spec + acceptance checklist',
+          dur: '1–2 weeks',
+          title: 'Real-sample demo',
+          desc: 'Run a working demo on the 2 redacted documents or spreadsheets you send, check results item by item against today’s process, and agree acceptance criteria before go-live.',
+          deliverable: 'Output: Real-sample demo + item-by-item check record',
         },
         {
           n: '03',
-          dur: 'Week 2–4',
-          title: 'Build integrations & test failure modes',
-          desc: 'Wire into your CRM, ERP, store, or messaging tools, then stress-test messy cases: missing fields, duplicates, unit conflicts, and API outages.',
-          deliverable: 'Output: Working pilot + exception queue & logs',
+          dur: '3–6 weeks',
+          title: 'Light go-live & acceptance',
+          desc: 'Connect your existing ERP, CRM, store or sheets without replacing them, run in parallel, stress-test missing fields, conflicts and exceptions, then accept against the baseline and hand over.',
+          deliverable: 'Output: Live workflow + exception queue + handover package',
         },
         {
           n: '04',
-          dur: 'Week 4–6',
-          title: 'Parallel run & full team handover',
-          desc: 'Run alongside today’s workflow, tune from real reviewer edits, then hand over repo, credentials, runbook, and walkthrough recording.',
-          deliverable: 'Output: Full repo/account ownership + Runbook',
+          dur: 'Once stable',
+          title: 'Extend by domain',
+          desc: 'After the first workflow runs reliably, extend on the same base of rules, review queues and logs to the next business domain, such as quoting, procurement, warehousing or order tracking.',
+          deliverable: 'Output: Extension roadmap + next-domain pilot',
         },
       ];
 
@@ -1195,7 +1195,7 @@ export function getHomeData(locale: Locale) {
             '共建提示词规范、字段映射表与人工复核边界',
             '每周固定同步评审实际运行样本并持续调优',
           ],
-          cta: '预约流程诊断',
+          cta: '发两张脱敏单据，先看 Demo',
         },
         {
           badge: '方案 B · 推荐落地',
@@ -1209,7 +1209,7 @@ export function getHomeData(locale: Locale) {
             '并行试跑对照启动前基线验收，达标后再正式移交',
             '含完整中文 Runbook、团队实操交接录屏与两周稳定期答疑',
           ],
-          cta: '预约试点交付',
+          cta: '发两张脱敏单据，先跑真样本 Demo',
         },
       ]
     : [
@@ -1225,7 +1225,7 @@ export function getHomeData(locale: Locale) {
             'Co-design prompt library, field mappings, and human-review rules',
             'Weekly working sessions reviewing live outputs and tightening edge cases',
           ],
-          cta: 'Book a process audit',
+          cta: 'Send 2 redacted docs for a demo',
         },
         {
           badge: 'Option B · Full Delivery',
@@ -1239,23 +1239,90 @@ export function getHomeData(locale: Locale) {
             'Parallel run measured against pre-pilot baseline before sign-off',
             'Includes plain-language runbook, team walkthrough recording & 2-week stabilization',
           ],
-          cta: 'Scope a pilot delivery',
+          cta: 'Send 2 redacted docs for a demo',
         },
       ];
 
   const comparisonRows = zh
     ? [
-        ['贴合现有流程', '固定模板，需团队改流程迁就软件', '按文档开发，容易与一线实操脱节', '深入真实业务流，围绕现有系统增量改造'],
-        ['人工复核与风控', '多为全自动或缺少细粒度异常队列', '常忽略脏数据、冲突标红与降级路径', '默认草稿写入 + 异常队列 + 完整审计日志'],
-        ['数据与源码归属', '按席位订阅，核心规则锁在平台内', '源码归属需额外谈判，维护依赖原外包', '部署在企业自有账号，源码/提示词/文档全交接'],
-        ['首条上线周期', '配置快，但跨系统联调仍靠人工补洞', '通常 2–4 个月起步，沟通链路长', '3–6 周跑通单点试点，基线验收后再决定扩展'],
+        ['贴合现有流程', '固定模板，需团队改流程迁就软件', '按文档开发，容易与一线实操脱节', '逐次对话处理，结果需人工搬回业务系统', '深入真实业务流，围绕现有系统增量改造'],
+        ['人工复核与风控', '多为全自动或缺少细粒度异常队列', '常忽略脏数据、冲突标红与降级路径', '依赖提问者自己发现错误，缺少异常队列', '默认草稿写入 + 异常队列 + 完整审计日志'],
+        ['数据与源码归属', '按席位订阅，核心规则锁在平台内', '源码归属需额外谈判，维护依赖原外包', '多为个人使用，缺少团队权限与审计日志', '部署在企业自有账号，源码/提示词/文档全交接'],
+        ['首条上线周期', '配置快，但跨系统联调仍靠人工补洞', '通常 2–4 个月起步，沟通链路长', '几分钟可试用，但接入业务系统仍需另行搭建', '3–6 周跑通单点试点，基线验收后再决定扩展'],
       ]
     : [
-        ['Fit to real ops', 'Fixed templates; team adapts to the tool', 'Spec-driven; often drifts from daily reality', 'Built inside your real process & existing stack'],
-        ['Human guardrails', 'Basic toggles; weak exception routing', 'Edge cases & fallbacks often bolted on late', 'Draft-only writes, exception queue & audit logs'],
-        ['Data & ownership', 'Per-seat lock-in; rules live on vendor SaaS', 'Ongoing vendor dependency for routine edits', 'Your cloud & repos; full code, prompts & docs'],
-        ['Time to first value', 'Fast signup, manual glue work remains', '2–4+ months with multi-layer handoffs', '3–6 weeks for one baseline-verified pilot'],
+        ['Fit to real ops', 'Fixed templates; team adapts to the tool', 'Spec-driven; often drifts from daily reality', 'One conversation at a time; results copied back by hand', 'Built inside your real process & existing stack'],
+        ['Human guardrails', 'Basic toggles; weak exception routing', 'Edge cases & fallbacks often bolted on late', 'Relies on the user spotting mistakes; no exception queue', 'Draft-only writes, exception queue & audit logs'],
+        ['Data & ownership', 'Per-seat lock-in; rules live on vendor SaaS', 'Ongoing vendor dependency for routine edits', 'Mostly personal use; weak team roles and audit logs', 'Your cloud & repos; full code, prompts & docs'],
+        ['Time to first value', 'Fast signup, manual glue work remains', '2–4+ months with multi-layer handoffs', 'Minutes to try, but connecting business systems is separate work', '3–6 weeks for one baseline-verified pilot'],
       ];
+
+
+  const domainsSection = zh
+    ? {
+        eyebrow: '制造与工贸 · AI 数字化员工',
+        title: '10 大业务域：从报价审图到出口单证，按域逐个落地。',
+        lead: '面向制造与工贸企业，也适用于外贸和电商团队。先选 1 个最耗时的业务域，用脱敏真实样本跑一遍 Demo，跑顺后再按域扩展。',
+        items: [
+          ['01', '报价审图', '读取询价、规格与图纸，按企业计价规则生成报价草稿，超常规项标红。', '/zh/services/quoting-drawing-review/'],
+          ['02', '采购协同', '汇总物料缺口，把供应商回价整理成比价表，模糊回价留给采购核对。', '/zh/services/procurement-warehousing/'],
+          ['03', '仓储库存', '记录入库、出库与占用，核对多仓库存，低库存或呆滞物料自动提醒。', '/zh/services/procurement-warehousing/'],
+          ['04', '订单跟单', '跟踪订单、生产、验货与出运节点，为客户准备进度回复草稿。', '/zh/services/order-tracking-export-docs/'],
+          ['05', '工程资料与绘图辅助', '整理图纸、BOM 与工程资料，检查缺失尺寸，为工程师准备修改草稿。', '/zh/services/digital-employees/'],
+          ['06', '商务与多语客服', '海外询盘整理成中文摘要，重复问题生成客户语言的回复草稿。', '/zh/services/foreign-trade/'],
+          ['07', '制造与电商协同', '对齐工厂产出、店铺订单与共用库存，让生产和线上销售看到同一套数字。', '/zh/cases/manufacturing-ecommerce-coordination/'],
+          ['08', '海外独立站 SEO/GEO', '为搜索引擎和 AI 问答引擎准备产品与类目内容，发布前保留审核。', '/zh/workflows/seo-geo-growth-pipeline/'],
+          ['09', '出口单证与合规', '互相核对发票、装箱单与报关资料，数量、重量或品名不一致时标红。', '/zh/services/order-tracking-export-docs/'],
+          ['10', '内部管理协作', '员工基于已审核的内部文档提问，审批流转给对应负责人。', '/zh/services/internal-ai/'],
+        ],
+        guaranteeTitle: '4 条工程可靠性保障',
+        guarantees: [
+          ['01', '不换原有 ERP 与系统', '接入你已经在用的 ERP、表格、邮箱和即时通讯工具，员工继续在原来的地方工作。'],
+          ['02', '按企业规则算准', '价格、用料和库存按你自己的价格表、公式和规则计算，并保留计算依据便于核对。'],
+          ['03', '异常标红转人工', '超常规规格、条款冲突或低置信度识别会被标红进入复核队列，不由系统自动拍板。'],
+          ['04', '私有或独立部署', '可运行在你自己的云账号或独立环境中，遵循最小权限，并交接源码与文档。'],
+        ],
+        more: '查看 AI 数字化员工 10 大业务域 →',
+        moreHref: '/zh/services/digital-employees/',
+        diagram: '/diagrams/domains-10-zh.svg',
+        diagramAlt: '制造与工贸企业 AI 数字化员工 10 大业务域流程示意图',
+        diagramCaption: '流程示意图：10 大业务域共享同一底座——现有系统、企业规则、异常标红与私有部署。',
+        cadenceDiagram: '/diagrams/delivery-cadence-zh.svg',
+        cadenceAlt: '从流程诊断到按域扩展的四步交付节奏流程示意图',
+        cadenceCaption: '流程示意图：3–5 天流程诊断 → 1–2 周真样本 Demo → 3–6 周上线与验收 → 按域扩展。',
+      }
+    : {
+        eyebrow: 'Manufacturing & industrial trade · AI digital employees',
+        title: '10 business domains, from quoting and drawing review to export documents.',
+        lead: 'Built for manufacturing and industrial-trade companies, and useful for export and e-commerce teams too. Start with the 1 most time-consuming domain, run a demo on redacted real samples, then extend domain by domain.',
+        items: [
+          ['01', 'Quoting & drawing review', 'Reads RFQs, specs and drawings and drafts quotes by your pricing rules, flagging unusual items.', '/services/quoting-drawing-review/'],
+          ['02', 'Procurement coordination', 'Summarizes material shortages and collates supplier replies into comparison sheets.', '/services/procurement-warehousing/'],
+          ['03', 'Warehousing & inventory', 'Logs stock movements, reconciles warehouses and flags low or slow-moving stock.', '/services/procurement-warehousing/'],
+          ['04', 'Order tracking', 'Tracks order, production, inspection and shipping milestones and drafts progress replies.', '/services/order-tracking-export-docs/'],
+          ['05', 'Engineering docs & drawing aid', 'Organizes drawings, BOMs and engineering files and prepares revision drafts for engineers.', '/services/digital-employees/'],
+          ['06', 'Sales & multilingual support', 'Summarizes overseas inquiries for the team and drafts replies in the customer language.', '/services/foreign-trade/'],
+          ['07', 'Manufacturing & e-commerce sync', 'Aligns factory output, store orders and shared inventory across channels.', '/cases/manufacturing-ecommerce-coordination/'],
+          ['08', 'Overseas site SEO / GEO', 'Prepares product and category content for search and AI answer engines, reviewed before publishing.', '/workflows/seo-geo-growth-pipeline/'],
+          ['09', 'Export documents & compliance', 'Cross-checks invoices, packing lists and customs data and flags mismatches.', '/services/order-tracking-export-docs/'],
+          ['10', 'Internal management & collaboration', 'Answers staff questions from approved documents and routes approvals to owners.', '/services/internal-ai/'],
+        ],
+        guaranteeTitle: 'Four engineering reliability guarantees',
+        guarantees: [
+          ['01', 'Keep your existing ERP and systems', 'Connects to the ERP, sheets, email and messaging tools you already use, so staff keep working where they work today.'],
+          ['02', 'Calculated by your company rules', 'Prices, material usage and stock follow your own price sheets, formulas and rules, with the basis kept for checking.'],
+          ['03', 'Exceptions flagged for people', 'Unusual specs, conflicting terms or low-confidence readings are flagged into a review queue instead of decided automatically.'],
+          ['04', 'Private or dedicated deployment', 'Runs in your own cloud account or a dedicated environment with least-privilege access, and source code and docs are handed over.'],
+        ],
+        more: 'See AI digital employees across 10 domains →',
+        moreHref: '/services/digital-employees/',
+        diagram: '/diagrams/domains-10-en.svg',
+        diagramAlt: 'Workflow diagram of 10 AI digital employee business domains for manufacturing and industrial-trade companies',
+        diagramCaption: 'Workflow Diagram: the 10 business domains share one base — existing systems, company rules, flagged exceptions and private deployment.',
+        cadenceDiagram: '/diagrams/delivery-cadence-en.svg',
+        cadenceAlt: 'Workflow diagram of the 4-step delivery cadence from diagnosis to extension by domain',
+        cadenceCaption: 'Workflow Diagram: 3–5 days diagnosis → 1–2 weeks real-sample demo → 3–6 weeks go-live and acceptance → extend by domain.',
+      };
 
   return {
     guideTitle,
@@ -1276,5 +1343,6 @@ export function getHomeData(locale: Locale) {
     handoverPackage,
     engagements,
     comparisonRows,
+    domainsSection,
   };
 }

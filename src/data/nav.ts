@@ -20,6 +20,8 @@ export interface MegaMenuData {
   socialPlatforms: NavLinkItem[];
   generalHeading: string;
   generalItem: NavLinkItem;
+  industrialHeading: string;
+  industrialItems: NavLinkItem[];
 }
 
 export interface ImpactMenuData {
@@ -56,6 +58,7 @@ export function getSiteNav(locale: Locale): SiteNavData {
           { label: '外贸公司', href: lp('/services/foreign-trade/') },
           { label: '跨境电商公司', href: lp('/services/cross-border-ecommerce/') },
           { label: '国内代运营和电商公司', href: lp('/services/ecommerce-agencies/') },
+          { label: '制造与工贸企业', href: lp('/services/manufacturing-trade/') },
         ],
         businessHeading: '业务类型',
         businessTypes: [
@@ -80,6 +83,13 @@ export function getSiteNav(locale: Locale): SiteNavData {
           label: '公司内部 AI 管理协作',
           href: lp('/services/internal-ai/'),
         },
+        industrialHeading: '制造与工贸 · AI 数字化员工',
+        industrialItems: [
+          { label: 'AI 数字化员工（10 大业务域）', href: lp('/services/digital-employees/') },
+          { label: '报价与审图', href: lp('/services/quoting-drawing-review/') },
+          { label: '采购与仓储协同', href: lp('/services/procurement-warehousing/') },
+          { label: '跟单与出口单证', href: lp('/services/order-tracking-export-docs/') },
+        ],
       },
       capabilities: { label: '交付能力', href: lp('/capabilities/') },
       cases: { label: '案例与场景', href: lp('/cases/') },
@@ -112,6 +122,7 @@ export function getSiteNav(locale: Locale): SiteNavData {
         { label: 'Exporters & trading companies', href: lp('/services/foreign-trade/') },
         { label: 'Cross-border e-commerce', href: lp('/services/cross-border-ecommerce/') },
         { label: 'E-commerce agencies & operators', href: lp('/services/ecommerce-agencies/') },
+        { label: 'Manufacturing & industrial trade', href: lp('/services/manufacturing-trade/') },
       ],
       businessHeading: 'Business types',
       businessTypes: [
@@ -136,6 +147,13 @@ export function getSiteNav(locale: Locale): SiteNavData {
         label: 'Internal AI management & collaboration',
         href: lp('/services/internal-ai/'),
       },
+      industrialHeading: 'Manufacturing & industrial trade · AI digital employees',
+      industrialItems: [
+        { label: 'AI digital employees (10 business domains)', href: lp('/services/digital-employees/') },
+        { label: 'Quoting & drawing review', href: lp('/services/quoting-drawing-review/') },
+        { label: 'Procurement & warehousing', href: lp('/services/procurement-warehousing/') },
+        { label: 'Order tracking & export documents', href: lp('/services/order-tracking-export-docs/') },
+      ],
     },
     capabilities: { label: 'Delivery', href: lp('/capabilities/') },
     cases: { label: 'Cases & Scenarios', href: lp('/cases/') },

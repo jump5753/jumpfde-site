@@ -16,6 +16,7 @@ export type Block =
   | { type: 'steps'; eyebrow?: L; title: L; lead?: L; items: Step[] }
   | { type: 'checklist'; eyebrow?: L; title: L; lead?: L; items: L[]; side?: { title: L; body: L } }
   | { type: 'table'; eyebrow?: L; title: L; lead?: L; head: L[]; rows: L[][]; highlight?: number; note?: L; id?: string }
+  | { type: 'diagram'; eyebrow?: L; title: L; lead?: L; src: L; alt: L; caption: L; width: number; height: number }
   | { type: 'metrics'; eyebrow?: L; title: L; items: Metric[]; note?: L; id?: string };
 
 export interface CrumbDef { name: L; path: string }
@@ -36,4 +37,5 @@ export interface PageDef {
   service?: { name: L; serviceType: L; audience?: L };
   article?: { datePublished: string; keywords: L[] };
   benchmark?: boolean;
+  howto?: { name: L; description: L; steps: Step[] };
 }
