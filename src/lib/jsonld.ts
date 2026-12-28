@@ -15,7 +15,7 @@ export function organization() {
     logo: absoluteUrl('/favicon.svg'),
     email: CONTACT.email,
     description:
-      'Independent forward-deployed engineering (FDE) practice for AI workflow automation and custom delivery for export, cross-border commerce, and operations teams.',
+      'Enterprise FDE AI transformation and custom workflow delivery for export, cross-border e-commerce, and agency operations teams, connecting lead gen, CRM, warehousing, and product-testing workflows.',
     founder: { '@id': PERSON_ID },
     sameAs: [CONTACT.github, CONTACT.x],
     contactPoint: {
@@ -33,17 +33,19 @@ export function person() {
     '@id': PERSON_ID,
     name: 'JumpFDE',
     alternateName: 'junbaby',
-    jobTitle: 'Independent Forward-Deployed Engineer',
+    jobTitle: 'Independent Forward-Deployed Engineer (FDE AI)',
     url: SITE_URL + '/',
     email: CONTACT.email,
     worksFor: { '@id': ORG_ID },
     sameAs: [CONTACT.github, CONTACT.x],
     knowsAbout: [
+      'Enterprise FDE AI transformation',
       'Forward-deployed engineering',
       'AI workflow automation',
       'Human-in-the-loop review',
-      'CRM automation',
-      'Cross-border e-commerce operations',
+      'CRM & ERP automation',
+      'Cross-border e-commerce & warehousing operations',
+      'Product-testing workflows',
       'SEO',
       'Generative engine optimization (GEO)',
     ],
@@ -63,34 +65,82 @@ export function website(locale: Locale) {
 }
 
 export async function service(locale: Locale) {
+  const zh = locale === 'zh';
   const workflows = (await getCollection('workflows', (e) => e.data.locale === locale)).sort(
     (a, b) => a.data.order - b.data.order,
   );
+  const engagementOffers = zh
+    ? [
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: '轻量陪跑与流程诊断（2–4 周）',
+            description: '面向内部已有执行人员的团队：梳理现状流程、选定高 ROI 试点、建立提示词与人工复核规范并每周调优。',
+            url: absoluteUrl(localePath(locale, '/')) + '#engagement',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: '端到端定制工作流交付（3–6 周）',
+            description: '连接获客、CRM、仓储和测品系统的生产级 AI 工作流开发，含异常队列、审计日志、源码账号归属与团队交接。',
+            url: absoluteUrl(localePath(locale, '/')) + '#engagement',
+          },
+        },
+      ]
+    : [
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Advisory & Workflow Sprint (2–4 weeks)',
+            description: 'Process mapping, pilot ROI scoping, prompt and human-review rulebook, and weekly coaching for teams with in-house operators.',
+            url: absoluteUrl(localePath(locale, '/')) + '#engagement',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'End-to-End Custom Workflow Delivery (3–6 weeks)',
+            description: 'Production AI workflow engineering connecting lead gen, CRM, warehousing, and product-testing systems with exception queues, audit logs, and full team handover.',
+            url: absoluteUrl(localePath(locale, '/')) + '#engagement',
+          },
+        },
+      ];
+
   return {
     '@type': 'Service',
     '@id': `${SITE_URL}/#service`,
-    name: locale === 'zh' ? 'JumpFDE AI 工作流自动化与定制交付' : 'JumpFDE AI Workflow Automation & Custom Delivery',
-    serviceType: 'Forward-deployed AI workflow engineering',
+    name: zh ? '企业 FDE AI 改造与自动化服务｜JumpFDE' : 'Enterprise FDE AI Transformation & Automation | JumpFDE',
+    serviceType: 'Enterprise FDE AI consulting and forward-deployed workflow automation',
     provider: { '@id': ORG_ID },
     areaServed: 'Worldwide',
     availableLanguage: ['English', 'Chinese'],
     audience: {
       '@type': 'BusinessAudience',
-      audienceType: locale === 'zh' ? '外贸、跨境电商与运营团队' : 'Export, cross-border commerce, and operations teams',
+      audienceType: zh
+        ? '外贸企业、跨境电商卖家与代运营团队'
+        : 'Export companies, cross-border e-commerce sellers, and agency operations teams',
     },
     description: t(locale).meta.homeDesc,
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: t(locale).catalog.title,
-      itemListElement: workflows.map((w) => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: w.data.title,
-          description: w.data.summary,
-          url: absoluteUrl(localePath(locale, `/workflows/${w.data.slug}/`)),
-        },
-      })),
+      name: zh ? 'JumpFDE 合作方式与核心工作流目录' : 'JumpFDE Engagement Models & Core Workflow Catalog',
+      itemListElement: [
+        ...engagementOffers,
+        ...workflows.map((w) => ({
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: w.data.title,
+            description: w.data.summary,
+            url: absoluteUrl(localePath(locale, `/workflows/${w.data.slug}/`)),
+          },
+        })),
+      ],
     },
   };
 }
@@ -119,8 +169,8 @@ export function workflowGraph(
   locale: Locale,
   w: { slug: string; title: string; summary: string; category: string; integrations: string[] },
 ) {
-  const url = absoluteUrl(localePath(locale, `/workflows/${w.slug}/`));
   const zh = locale === 'zh';
+  const url = absoluteUrl(localePath(locale, `/workflows/${w.slug}/`));
   return {
     '@context': 'https://schema.org',
     '@graph': [

@@ -6,22 +6,78 @@ const { locale } = Astro.props;
 const ui = t(locale);
 const zh = locale === 'zh';
 const path = neutralPath(Astro.url.pathname);
+const home = localePath(locale, '/');
 const otherLocale = zh ? 'en' : 'zh';
 const otherHref = localePath(otherLocale, path);
+const onHome = path === '/';
+const anchor = (id: string) => (onHome ? `#${id}` : `${home}#${id}`);
 ---
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <div class="footer-brand">
-      <span class="footer-copy">{ui.footer.rights} · jumpfde.dev</span>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-col-brand">
+        <a class="brand footer-logo" href={home} aria-label="JumpFDE">
+          <span class="brand-text">JumpFDE</span>
+          <svg class="brand-spark" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 1.5L11.9 8.1L18.5 10L11.9 11.9L10 18.5L8.1 11.9L1.5 10L8.1 8.1L10 1.5Z" fill="url(#jf-spark-ft)"/>
+            <defs>
+              <linearGradient id="jf-spark-ft" x1="1.5" y1="1.5" x2="18.5" y2="18.5" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3B5BFF"/>
+                <stop offset="1" stop-color="#0EA5E9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </a>
+        <p class="footer-tagline">{ui.footer.tagline}</p>
+        <div class="footer-meta-badges">
+          <span>{zh ? '独立 FDE · junbaby' : 'Independent FDE · junbaby'}</span>
+          <span>{zh ? '中英双语交付' : 'EN / 中文 Bilingual'}</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-col-title">{ui.footer.site}</h3>
+        <ul class="footer-col-list">
+          <li><a href={anchor('workflows')}>{zh ? '01 核心工作流' : '01 Core Workflows'}</a></li>
+          <li><a href={anchor('benchmarks')}>{zh ? '02 场景样例与试算' : '02 Benchmarks & ROI'}</a></li>
+          <li><a href={anchor('services')}>{zh ? '03 更多服务与边界' : '03 Services & Handoff'}</a></li>
+          <li><a href={anchor('workbenches')}>{zh ? '04 企业工作台演示' : '04 Workbenches'}</a></li>
+          <li><a href={anchor('chain-about')}>{zh ? '05 业务链路与关于' : '05 Chain & About'}</a></li>
+          <li><a href={anchor('delivery')}>{zh ? '06 交付与验收标准' : '06 Delivery & QA'}</a></li>
+          <li><a href={anchor('engagement')}>{zh ? '07 合作方式与问答' : '07 Engagement & FAQ'}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-col-title">{ui.footer.workflows}</h3>
+        <ul class="footer-col-list">
+          <li><a href={localePath(locale, '/workflows/')}>{zh ? '全部工作流目录' : 'All Workflow Blueprints'}</a></li>
+          <li><a href={localePath(locale, '/workflows/inquiry-crm-handoff/')}>{zh ? '外贸询盘与 CRM 跟进' : 'Inquiry & CRM Handoff'}</a></li>
+          <li><a href={localePath(locale, '/workflows/multilingual-sku-listing/')}>{zh ? '多语言 SKU 批量上新' : 'Multilingual SKU Listing'}</a></li>
+          <li><a href={localePath(locale, '/workflows/seo-geo-growth-pipeline/')}>{zh ? '海外 SEO / GEO 获客' : 'SEO & GEO Growth Pipeline'}</a></li>
+          <li><a href={anchor('calculator')}>{zh ? '每周工时试算器' : 'Weekly Hours Calculator'}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-col-title">{ui.footer.contact}</h3>
+        <ul class="footer-col-list">
+          <li><a href={CONTACT.mailto}>{CONTACT.email}</a></li>
+          <li><a href={CONTACT.github} rel="me noopener" target="_blank">GitHub · jump5753 ↗</a></li>
+          <li><a href={CONTACT.x} rel="me noopener" target="_blank">X · @zhangjun5753 ↗</a></li>
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/sitemap-index.xml">sitemap-index.xml</a></li>
+          <li><a href={otherHref} hreflang={zh ? 'en' : 'zh-Hans'}>{zh ? 'Switch to English' : '切换到中文站'}</a></li>
+        </ul>
+      </div>
     </div>
-    <nav class="footer-links" aria-label={zh ? '页脚导航' : 'Footer'}>
-      <a href={localePath(locale, '/workflows/')}>{zh ? '工作流目录' : 'Workflows'}</a>
-      <a href={CONTACT.mailto}>{CONTACT.email}</a>
-      <a href={CONTACT.github} rel="me noopener" target="_blank">GitHub</a>
-      <a href={CONTACT.x} rel="me noopener" target="_blank">X</a>
-      <a href="/llms.txt">llms.txt</a>
-      <a href="/sitemap-index.xml">Sitemap</a>
-      <a href={otherHref} hreflang={zh ? 'en' : 'zh-Hans'}>{zh ? 'English' : '中文'}</a>
-    </nav>
+
+    <div class="footer-wordmark" aria-hidden="true">JumpFDE</div>
+
+    <div class="footer-bottom">
+      <span class="footer-copy">{ui.footer.rights} · jumpfde.dev</span>
+      <span class="footer-subcopy">{zh ? '面向外贸、跨境与一线运营的 AI 工作流自动化' : 'AI workflow automation for export, cross-border & ops teams'}</span>
+    </div>
   </div>
 </footer>

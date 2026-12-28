@@ -1,444 +1,37 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactCta from './ContactCta.astro';
 import { homeGraph } from '../lib/jsonld';
-import { localePath, type Locale } from '../lib/site';
+import { CONTACT, localePath, type Locale } from '../lib/site';
 import { t } from '../lib/i18n';
+import { getHomeData } from '../lib/home-data';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const ui = t(locale);
 const zh = locale === 'zh';
-const workflows = (await getCollection('workflows', (e) => e.data.locale === locale)).sort((a, b) => a.data.order - b.data.order);
 const jsonLd = await homeGraph(locale);
 
-const wfBySlug = new Map(workflows.map((w) => [w.data.slug, w.data]));
-
-const L = zh
-  ? {
-      eyebrow: '外贸与跨境 · AI 工作流落地',
-      h1a: '把一线经验，',
-      h1b: '变成团队的 AI 工作流。',
-      lead: '和外贸、跨境电商与运营团队一起，把询盘跟进、多语言上新和海外搜索获客做成日常工作流。',
-      cta1: '体验三条工作流',
-      cta2: '聊聊你的业务',
-      shortcuts: [
-        { num: '01', label: '外贸询盘与 CRM', href: '#wf-inquiry-crm-handoff' },
-        { num: '02', label: '多语言 SKU 上新', href: '#wf-multilingual-sku-listing' },
-        { num: '03', label: '海外 SEO / GEO 获客', href: '#wf-seo-geo-growth-pipeline' },
-      ],
-      subLinks: [
-        { label: '试算每周工时 ↓', href: '#calculator' },
-        { label: '查看交接边界 ↓', href: '#handoff' },
-        { label: '了解交付方法 ↓', href: '#delivery' },
-      ],
-      wfEyebrow: '01 / 核心工作流',
-      wfTitle: '从外贸询盘、多语言上新，到海外搜索获客。',
-      wfLead: '每条示范工作流都按真实交付口径写清输入来源、系统写入与人工复核节点，后续持续扩充。',
-      wfAll: '查看全部工作流',
-      wfDetail: '查看完整规格 →',
-      calcEyebrow: '02 / 场景对照与工时试算',
-      calcTitle: '同一个团队，每周能腾出多少时间？',
-      calcLead: '先看原流程与试点做法的对照，再填入你团队的真实单量和单均耗时（两项都应计入人工复核与返工）。',
-      lblToday: '原流程 · Today',
-      lblPilot: 'AI 试点 · Pilot',
-      lblCheck: '如何验收 · Check',
-      calcRightTitle: '示例试算 · 可修改',
-      calcReset: '恢复示例',
-      calcVol: '每周处理单量',
-      calcCur: '原流程单均耗时（分钟）',
-      calcPil: '试点单均耗时，含复核（分钟）',
-      calcBarCur: '原流程',
-      calcBarPil: 'AI 试点',
-      calcHoursUnit: '小时',
-      calcSavedPrefix: '每周可腾出',
-      calcMonthPrefix: '月度折算',
-      calcPerPrefix: '单均节省',
-      calcMinUnit: '分钟',
-      calcNote: '公式：单量 ×（原流程 − 试点）÷ 60；月度按 4.33 周折算。示例仅供规划试算，数据仅在本页计算。',
-      calcWarn: '试点单均耗时不低于原流程，当前参数下暂无可释放工时，建议核对是否把复核与返工计入了试点耗时。',
-      handoffEyebrow: '03 / 交接与人工复核边界',
-      handoffTitle: 'AI 负责整理和起草，关键决定留给人。',
-      handoffLead: '每条工作流都拆成四个清晰节点：点击任一节点，查看输入输出、失败降级路径与人工放行规则。',
-      methodEyebrow: '04 / 交付方法',
-      methodTitle: '从收到需求，到工作流交给团队。',
-      methodLead: '先跑通一条最耗时的业务流程，验证效果后再逐步接入其他环节。全程直接对接一线落地，没有销售转包层。',
-      methodCta: '预约试点沟通',
-      aboutEyebrow: '05 / 关于 JumpFDE',
-      aboutTitle: '不止写代码，而是对一条业务流程的端到端交付负责。',
-      aboutP1: 'JumpFDE 由独立 FDE 发起，聚焦外贸、跨境电商与一线运营团队的 AI 工作流自动化与海外 SEO / GEO 增长。',
-      aboutP2: '依托 AI 时代的全栈交付能力，工作覆盖需求拆解、业务对齐、自动化搭建、数据验证与搜索引擎/AI 引流落地——确保每条流程都可验收、可回滚、团队接得住。',
-      facts: [
-        { k: '对接方式', t: '直接对接一线负责人', d: '从摸排、搭建到验收由同一人负责，避免需求在销售与实施之间失真。' },
-        { k: '交付边界', t: '人工复核与异常队列内置', d: '外发邮件、正式上架、客户合并等关键动作默认留给人确认，不盲目全自动。' },
-        { k: '增长底座', t: 'SEO + GEO 工程化沉淀', d: '除内部效率工作流外，同步支持多语言站点、JSON-LD 与 llms.txt 获客体系建设。' },
-      ],
-      faqEyebrow: '06 / 常见问题',
-      faqTitle: '开始试点前，常被问到的几个问题',
-    }
-  : {
-      eyebrow: 'AI WORKFLOWS FOR REAL WORK',
-      h1a: 'AI workflow automation.',
-      h1b: 'Built around your work.',
-      lead: 'Built with export and cross-border teams. Spend less time copying records and more time answering buyers, launching products, and growing search traffic.',
-      cta1: 'Explore 3 workflows',
-      cta2: 'Discuss your workflow',
-      shortcuts: [
-        { num: '01', label: 'Export Inquiry & CRM', href: '#wf-inquiry-crm-handoff' },
-        { num: '02', label: 'Multilingual SKU Listing', href: '#wf-multilingual-sku-listing' },
-        { num: '03', label: 'Overseas SEO & GEO', href: '#wf-seo-geo-growth-pipeline' },
-      ],
-      subLinks: [
-        { label: 'Estimate weekly hours ↓', href: '#calculator' },
-        { label: 'Review handoff gates ↓', href: '#handoff' },
-        { label: 'Delivery method ↓', href: '#delivery' },
-      ],
-      wfEyebrow: '01 / Core Workflows',
-      wfTitle: 'From export inquiries and multilingual SKUs to overseas search & AI discovery.',
-      wfLead: 'Each starter blueprint spells out inputs, system writes, and human approval boundaries before anything is connected.',
-      wfAll: 'Browse full catalog',
-      wfDetail: 'View full spec →',
-      calcEyebrow: '02 / Scenarios & Hours Calculator',
-      calcTitle: 'How many hours can one team free up each week?',
-      calcLead: 'Compare your current process against a scoped AI pilot, then plug in your own weekly volume and per-item minutes (including review and rework).',
-      lblToday: 'Today',
-      lblPilot: 'AI Pilot',
-      lblCheck: 'How to verify',
-      calcRightTitle: 'Interactive estimate · Editable',
-      calcReset: 'Reset sample',
-      calcVol: 'Items per week',
-      calcCur: 'Minutes per item today',
-      calcPil: 'Minutes per item with pilot (incl. review)',
-      calcBarCur: 'Today',
-      calcBarPil: 'AI Pilot',
-      calcHoursUnit: 'h',
-      calcSavedPrefix: 'Free up',
-      calcMonthPrefix: 'Monthly equivalent',
-      calcPerPrefix: 'Saved per item',
-      calcMinUnit: 'min',
-      calcNote: 'Formula: items × (today − pilot) ÷ 60; monthly assumes 4.33 weeks. Estimates stay in your browser for planning only.',
-      calcWarn: 'Pilot time is not lower than today. Check whether review and rework are accounted for on both sides.',
-      handoffEyebrow: '03 / Handoffs & Review Gates',
-      handoffTitle: 'Keep AI on drafting and prep; keep critical actions with people.',
-      handoffLead: 'Every workflow is structured around four explicit stages. Select any stage to inspect inputs, fallback paths, and human sign-off rules.',
-      methodEyebrow: '04 / Delivery Method',
-      methodTitle: 'Prove one high-friction workflow before scaling.',
-      methodLead: 'One independent FDE stays with the workflow from discovery and integration to documentation and handover—no sales-to-delivery handoff gap.',
-      methodCta: 'Book a pilot call',
-      aboutEyebrow: '05 / About JumpFDE',
-      aboutTitle: 'End-to-end ownership of business workflows—not just writing code.',
-      aboutP1: 'JumpFDE is an independent Forward-Deployed Engineering practice focused on AI workflow automation and overseas SEO / GEO growth for export and cross-border teams.',
-      aboutP2: 'With AI-native full-stack execution, engagements cover requirements discovery, business alignment, workflow engineering, baseline verification, and search/AI visibility—built so your team can run it reliably.',
-      facts: [
-        { k: 'Working model', t: 'Direct line to the builder', d: 'The same person who maps your process builds, tests, and hands over the workflow.' },
-        { k: 'Reliability boundary', t: 'Human review & exception queues built in', d: 'Outbound replies, live listings, and CRM merges wait for explicit human sign-off.' },
-        { k: 'Growth foundation', t: 'Production SEO + GEO engineering', d: 'Beyond internal ops, we ship bilingual pages, JSON-LD schema, and llms.txt discovery pipelines.' },
-      ],
-      faqEyebrow: '06 / FAQ',
-      faqTitle: 'Common questions before starting a pilot',
-    };
-
-const cardData = zh
-  ? [
-      {
-        slug: 'inquiry-crm-handoff',
-        num: '01',
-        team: '外贸销售团队',
-        cat: 'SALES & CRM',
-        title: '外贸询盘与 CRM 自动跟进',
-        steps: [
-          { t: '多渠道询盘自动归集', d: '解析邮箱、表单与平台 RFQ，抽取买家、品名、数量与交期。' },
-          { t: 'CRM 查重与草稿建档', d: '自动匹配已有客户与负责人，疑似重复项留给人工确认。' },
-          { t: '买家语种回复草稿', d: '按报价与 MOQ 规则生成待审核回复，业务员确认后再发送。' },
-        ],
-        tint: 'indigo',
-      },
-      {
-        slug: 'multilingual-sku-listing',
-        num: '02',
-        team: '跨境商品与运营',
-        cat: 'CATALOG',
-        title: '多语言商品上新与规格核对',
-        steps: [
-          { t: '供应商规格一键标准化', d: '汇总表格、图片与聊天记录里的尺寸材质，统一换算单位。' },
-          { t: '跨来源冲突自动标红', d: '尺寸、重量或认证口径不一致时主动拦截，绝不自行猜测。' },
-          { t: '多站点 Listing 草稿', d: '按 Amazon / Shopify 等站点模板生成多语种草稿，复核后上架。' },
-        ],
-        tint: 'sky',
-      },
-      {
-        slug: 'seo-geo-growth-pipeline',
-        num: '03',
-        team: '海外市场与增长',
-        cat: 'SEO & GEO',
-        title: '海外 SEO / GEO 获客工作流',
-        steps: [
-          { t: '买家意图与选题简报', d: '结合 Search Console 与销售高频问答，排出高转化选题。' },
-          { t: '结构化发布检查', d: '自动核验双语 hreflang、JSON-LD、内链与 llms.txt 同步。' },
-          { t: 'AI 引擎引用追踪', d: '定期抽检 ChatGPT / Perplexity 买家问答中的品牌提及变化。' },
-        ],
-        tint: 'mint',
-      },
-    ]
-  : [
-      {
-        slug: 'inquiry-crm-handoff',
-        num: '01',
-        team: 'Export sales teams',
-        cat: 'SALES & CRM',
-        title: 'Export Inquiry & CRM Follow-up',
-        steps: [
-          { t: 'Unified inquiry parsing', d: 'Extract buyer, product, quantity, and deadline across email, forms, and RFQs.' },
-          { t: 'CRM matching & draft sync', d: 'Match existing accounts and suggest owners; flag possible duplicates for review.' },
-          { t: 'Reviewed reply drafts', d: 'Draft buyer-language replies using MOQ and pricing rules before human send.' },
-        ],
-        tint: 'indigo',
-      },
-      {
-        slug: 'multilingual-sku-listing',
-        num: '02',
-        team: 'Cross-border catalog ops',
-        cat: 'CATALOG',
-        title: 'Multilingual SKU Listing & Spec Check',
-        steps: [
-          { t: 'Normalized spec tables', d: 'Consolidate supplier sheets and images with consistent market unit conversions.' },
-          { t: 'Conflict flagging before launch', d: 'Surface mismatched sizes, weights, or certifications instead of guessing.' },
-          { t: 'Per-channel listing drafts', d: 'Generate structured Amazon / Shopify drafts per language for operator sign-off.' },
-        ],
-        tint: 'sky',
-      },
-      {
-        slug: 'seo-geo-growth-pipeline',
-        num: '03',
-        team: 'Overseas growth teams',
-        cat: 'SEO & GEO',
-        title: 'Overseas SEO & GEO Growth Pipeline',
-        steps: [
-          { t: 'Intent-driven content briefs', d: 'Turn Search Console queries and buyer questions into prioritized briefs.' },
-          { t: 'Automated on-page & schema QA', d: 'Verify hreflang, JSON-LD, internal links, and llms.txt before publishing.' },
-          { t: 'AI-answer citation tracking', d: 'Track how often your pages are cited in ChatGPT and Perplexity answers.' },
-        ],
-        tint: 'mint',
-      },
-    ];
-
-const scenes = zh
-  ? [
-      {
-        tab: '外贸询盘与 CRM',
-        slug: 'inquiry-crm-handoff',
-        vol: 40, cur: 18, pil: 8,
-        title: '让业务员把时间花在跟进高意向买家上',
-        today: '询盘分散在企业邮箱、网站表单和平台站内信里。销售逐封翻看、手动复制进 CRM，再凭经验套模板回复，忙起来容易漏跟进。',
-        pilot: 'AI 自动抽取产品、数量、目的港与紧急度，写入 CRM 草稿并生成买家语种的待审核回复；缺失关键信息或大单直接进入异常队列。',
-        check: '对照两周历史基线，验收首次响应中位数、CRM 必填字段完整率，以及少量修改即可发送的草稿比例。',
-      },
-      {
-        tab: '多语言 SKU 上新',
-        slug: 'multilingual-sku-listing',
-        vol: 25, cur: 45, pil: 18,
-        title: '让运营把精力留在选品和核对关键差异上',
-        today: '每个新品都要翻供应商表格、图片和聊天记录，再按不同平台和语言分别写文案，上线后常因尺寸或单位口径错误返工。',
-        pilot: '规格先归集到同一张标准表并完成单位换算，来源冲突自动标红；按平台规则生成多语言草稿，运营只核对冲突项与抽样字段。',
-        check: '按原始规格表逐字段抽检一致性，跟踪首轮审核通过率以及发布后因规格错误导致的返工比例。',
-      },
-      {
-        tab: '海外 SEO / GEO 获客',
-        slug: 'seo-geo-growth-pipeline',
-        vol: 10, cur: 95, pil: 38,
-        title: '把海外搜索与 AI 引用变成可重复的周更流水线',
-        today: '有空才写文章，每篇都从零开始；页面常缺少搜索意图对齐、内链和结构化数据，也无人追踪 AI 助手是否提及品牌。',
-        pilot: '把关键词与买家问题调研、大纲简报、草稿检查、JSON-LD 和 llms.txt 串成流水线，并按固定问题集定期监测 AI 回答引用。',
-        check: '每篇页面上线前需通过发布清单；对照起点持续记录收录率、目标词点击及 AI 回答引用占比。',
-      },
-    ]
-  : [
-      {
-        tab: 'Export Inquiry & CRM',
-        slug: 'inquiry-crm-handoff',
-        vol: 40, cur: 18, pil: 8,
-        title: 'Keep salespeople focused on qualified buyers',
-        today: 'Inquiries arrive across shared mailboxes, web forms, and marketplaces. Reps copy details into the CRM manually and reuse old templates under time pressure.',
-        pilot: 'AI extracts product, quantity, port, and urgency into a CRM draft and queues a buyer-language reply draft. Unclear or high-value inquiries route to an exception queue.',
-        check: 'Measure median first-response time, CRM field completeness, and share of drafts sent with minor or no edits against a two-week baseline.',
-      },
-      {
-        tab: 'Multilingual SKU Listing',
-        slug: 'multilingual-sku-listing',
-        vol: 25, cur: 45, pil: 18,
-        title: 'Let catalog ops focus on assortment and flagged conflicts',
-        today: 'Product specs live across supplier spreadsheets, images, and chat threads. Listings are rewritten per marketplace and language, then fixed after buyer reports.',
-        pilot: 'Specs normalize into one table with unit conversions and source conflicts flagged. Drafts generate per channel and language for targeted operator review.',
-        check: 'Audit sampled listing fields against source specs and track first-pass approval rate plus post-launch error fixes.',
-      },
-      {
-        tab: 'Overseas SEO & GEO',
-        slug: 'seo-geo-growth-pipeline',
-        vol: 10, cur: 95, pil: 38,
-        title: 'Turn overseas search and AI citations into a repeatable pipeline',
-        today: 'Pages are written ad hoc from scratch, missing search intent, internal links, and schema—and nobody monitors whether AI assistants cite the brand.',
-        pilot: 'A structured pipeline turns query research into briefs, QA-checked drafts, JSON-LD, and llms.txt updates, paired with scheduled AI citation checks.',
-        check: 'Every page clears a pre-publish QA checklist; indexing, target-query clicks, and AI-answer citation share are tracked against the starting baseline.',
-      },
-    ];
-
-const nodes = zh
-  ? [
-      {
-        n: '01', t: '触发收集', d: '邮箱、表单、表格或后台出现新记录。',
-        desc: '仅做只读监听与原始副本留存，不修改任何线上业务数据。',
-        cols: [
-          ['输入与动作', '接入公共邮箱、网站表单、平台导出或内容日历，记录原始来源与到达时间。'],
-          ['失败降级路径', '附件损坏、格式不支持或接口超时时，原样转入异常队列并通知负责人。'],
-          ['人工放行边界', '无需人工干预，但保留完整原始记录以便随时回溯。'],
-        ],
-      },
-      {
-        n: '02', t: 'AI 理解与补全', d: '抽取固定字段、匹配主数据并生成草稿。',
-        desc: '按约定 Schema 输出结构化结果，遇到缺失或冲突明确标出，不做盲目补全。',
-        cols: [
-          ['输入与动作', '抽取品名/数量/规格、匹配 CRM 或 SKU 主数据，生成对应语种的草稿。'],
-          ['失败降级路径', '置信度不足、字段缺失或来源口径冲突时，直接打标并暂停自动推进。'],
-          ['人工放行边界', '仅输出草稿与差异标记，不具备任何对外发送或正式发布权限。'],
-        ],
-      },
-      {
-        n: '03', t: '系统草稿写入', d: '按幂等键写入 CRM、表格或 CMS 草稿区。',
-        desc: '所有写入都进入草稿或待审状态，支持按单号去重和一键回滚。',
-        cols: [
-          ['输入与动作', '写入 CRM 待审记录、标准化规格表或 CMS 草稿，并附上来源链接与修改日志。'],
-          ['失败降级路径', '目标系统报错或限流时自动重试并保留本地快照，不丢失数据也不重复建单。'],
-          ['人工放行边界', '只写草稿区，不覆盖人工已修改字段，不触发外发或线上发布。'],
-        ],
-      },
-      {
-        n: '04', t: '人工复核与异常队列', d: '关键动作由负责人确认，异常项集中处理。',
-        desc: '把需要判断的 20% 集中呈现，常规 80% 快速确认放行，全程留痕。',
-        cols: [
-          ['输入与动作', '负责人一眼看到原始输入、AI 草稿与标红差异，一键确认、修改或退回。'],
-          ['失败降级路径', '超时未处理的单据按 SLA 自动提醒，确保重要询盘或上新不积压。'],
-          ['人工放行边界', '外发邮件、正式上架、客户合并等高影响动作 100% 由人工点击放行。'],
-        ],
-        isReview: true,
-      },
-    ]
-  : [
-      {
-        n: '01', t: 'Trigger & Capture', d: 'New record arrives from email, form, sheet, or store.',
-        desc: 'Read-only capture with an immutable raw copy—no production records are touched yet.',
-        cols: [
-          ['Inputs & actions', 'Listen to shared mailboxes, web forms, exports, or calendars and stamp source + timestamp.'],
-          ['Fallback path', 'Corrupted attachments or unsupported files route straight to the exception queue with an alert.'],
-          ['Human boundary', 'No manual step needed; original input stays preserved for full auditability.'],
-        ],
-      },
-      {
-        n: '02', t: 'AI Parse & Enrich', d: 'Extract structured fields, match master data, draft output.',
-        desc: 'Outputs strictly against a defined schema; missing or conflicting facts are flagged, never guessed.',
-        cols: [
-          ['Inputs & actions', 'Parse buyer/SKU fields, match CRM or catalog master data, and draft localized responses or listings.'],
-          ['Fallback path', 'Low-confidence parses or source conflicts pause progression and surface explicit diff notes.'],
-          ['Human boundary', 'Produces drafts and conflict flags only—zero permission to send or publish externally.'],
-        ],
-      },
-      {
-        n: '03', t: 'Draft System Sync', d: 'Idempotent write to CRM, spreadsheet, or CMS draft state.',
-        desc: 'Every write lands in draft or review status with deduplication keys and clean rollback.',
-        cols: [
-          ['Inputs & actions', 'Create CRM drafts, normalized spec rows, or CMS drafts linked back to the raw source.'],
-          ['Fallback path', 'API errors or rate limits trigger safe retries with local snapshots—no lost or duplicate records.'],
-          ['Human boundary', 'Draft-only writes; never overwrites human edits or triggers live outbound actions.'],
-        ],
-      },
-      {
-        n: '04', t: 'Human Review & Exceptions', d: 'Owners approve high-impact actions and resolve flagged items.',
-        desc: 'Focuses human attention on the 20% that need judgment while letting routine drafts clear in seconds.',
-        cols: [
-          ['Inputs & actions', 'Side-by-side view of raw source, AI draft, and highlighted discrepancies for fast sign-off.'],
-          ['Fallback path', 'Unreviewed items past SLA trigger automatic reminders so urgent leads or launches never stall.'],
-          ['Human boundary', '100% of outbound emails, live marketplace publishes, and account merges require human approval.'],
-        ],
-        isReview: true,
-      },
-    ];
-
-const steps = zh
-  ? [
-      {
-        n: '01', t: '梳理现有流程',
-        p: '和一线负责人一起走一遍真实单据：记录输入来自哪里、怎么查资料、在哪些节点容易出错或返工，建立两周历史基线。',
-        chips: ['交付物：流程图与基线表', '验收：确认单量与单均耗时口径'],
-      },
-      {
-        n: '02', t: '选定单条试点任务',
-        p: '不铺大摊子，先挑一条高频、规则清晰、返工痛点明确的流程，提前书面约定 AI 做到哪一步、哪些动作必须人工放行。',
-        chips: ['交付物：试点规格书', '验收：明确异常队列与回滚条件'],
-      },
-      {
-        n: '03', t: '搭建与真实数据验证',
-        p: '接入实际邮箱、表格、CRM 或 CMS 草稿区，用真实业务单据跑对照测试，记录每条草稿的修改率、异常命中率与耗时变化。',
-        chips: ['交付物：可运行试点与测试日志', '验收：对照基线核验质量与工时'],
-      },
-      {
-        n: '04', t: '完整交接与持续迭代',
-        p: '输出操作手册、异常处理清单与权限边界说明，确保团队日常能独立运转；后续按需要再扩展下一条工作流。',
-        chips: ['交付物：交接文档与监控清单', '验收：团队可独立处理日常与异常'],
-      },
-    ]
-  : [
-      {
-        n: '01', t: 'Map the current process',
-        p: 'Walk through real records with the frontline owner: capture inputs, lookup steps, failure points, and establish a two-week baseline.',
-        chips: ['Deliverable: Process map & baseline', 'Check: Agreed volume & time metrics'],
-      },
-      {
-        n: '02', t: 'Scope one focused pilot',
-        p: 'Pick one high-frequency, high-friction workflow first. Put in writing what AI drafts, what enters the exception queue, and what humans sign off.',
-        chips: ['Deliverable: Pilot specification', 'Check: Clear review & rollback rules'],
-      },
-      {
-        n: '03', t: 'Build & verify on real records',
-        p: 'Connect to live mailboxes, sheets, CRM, or CMS draft queues. Run real records side by side and log edit rates, exceptions, and time saved.',
-        chips: ['Deliverable: Live pilot & audit logs', 'Check: Quality & hours vs. baseline'],
-      },
-      {
-        n: '04', t: 'Hand over & iterate',
-        p: 'Deliver runbooks, exception handling guides, and clean permission boundaries so your team owns day-to-day operations—then expand only when proven.',
-        chips: ['Deliverable: Runbook & monitoring', 'Check: Team runs routine & exceptions'],
-      },
-    ];
-
-const pillars = zh
-  ? [
-      { t: '基线对照', d: '试点前先录下两周真实耗时与返工率，结果用同一批工作量说话，不靠演示视频拍脑袋。' },
-      { t: '边界清晰', d: '草稿写入与正式发布严格隔离，任何高风险动作默认留给负责人一键放行。' },
-      { t: '团队接得住', d: '交接的不只是脚本，还包括异常清单、权限配置和回退方案，不绑定黑盒工具。' },
-    ]
-  : [
-      { t: 'Baseline comparison', d: 'Record two weeks of real cycle time and rework first so pilot results are measured apples-to-apples.' },
-      { t: 'Explicit boundaries', d: 'Draft writes stay strictly separated from live sends or publishes; owners approve every high-impact step.' },
-      { t: 'Built for handover', d: 'You receive clean runbooks, exception playbooks, and rollback steps—no black-box lock-in.' },
-    ];
-
-const guideTitle = zh ? '页面导览' : 'Page guide';
-const guideItems = zh
-  ? [
-      { id: 'workflows', num: '01', label: '核心工作流' },
-      { id: 'calculator', num: '02', label: '工时试算' },
-      { id: 'handoff', num: '03', label: '交接边界' },
-      { id: 'delivery', num: '04', label: '交付方法' },
-      { id: 'about', num: '05', label: '关于与问答' },
-      { id: 'contact', num: '06', label: '开始沟通' },
-    ]
-  : [
-      { id: 'workflows', num: '01', label: 'Core Workflows' },
-      { id: 'calculator', num: '02', label: 'Time Savings' },
-      { id: 'handoff', num: '03', label: 'Handoff & Review' },
-      { id: 'delivery', num: '04', label: 'Delivery Path' },
-      { id: 'about', num: '05', label: 'About & FAQ' },
-      { id: 'contact', num: '06', label: 'Contact' },
-    ];
+const {
+  guideTitle,
+  guideItems,
+  L,
+  wfCards,
+  benchmarks,
+  snapshots,
+  calcDefaults,
+  serviceTracks,
+  handoffNodes,
+  workbenches,
+  chainStages,
+  aboutPillars,
+  stackBadges,
+  deliverySteps,
+  acceptancePillars,
+  handoverPackage,
+  engagements,
+  comparisonRows,
+} = getHomeData(locale);
 ---
 <BaseLayout locale={locale} title={ui.meta.homeTitle} description={ui.meta.homeDesc} jsonLd={jsonLd}>
   <div class="home-layout">
@@ -462,641 +55,980 @@ const guideItems = zh
         ))}
       </ul>
     </aside>
+
     <div class="home-main">
-  <!-- Hero -->
-  <section class="hero-wrap" aria-labelledby="hero-title">
-    <div class="hero-panel">
-      <div class="hero-flank hero-flank-left" aria-hidden="true">
-        <div class="flank-layer flank-layer-back">
-          <span class="flank-aura aura-a"></span>
-          <span class="flank-aura aura-b"></span>
-          <span class="flank-aura aura-c"></span>
-          <span class="flank-dots"></span>
-        </div>
-        <div class="flank-layer flank-layer-mid">
-          <span class="flank-rail"><span class="flank-bead-track"><span class="flank-bead"></span></span><span class="flank-node n1"></span><span class="flank-node n2"></span><span class="flank-node n3"></span></span>
-          <div class="flank-tile t1"><span class="flank-sheen"></span></div>
-          <div class="flank-tile t2"><span class="flank-sheen"></span><span class="flank-ui"><i class="ui-dot"></i><i class="ui-bar w-a"></i><i class="ui-bar w-b"></i><i class="ui-bar w-c"></i></span></div>
-        </div>
-        <div class="flank-layer flank-layer-front">
-          <div class="flank-tile t3"><span class="flank-sheen"></span></div>
-          <div class="flank-tile t4"><span class="flank-sheen"></span></div>
-          <div class="flank-tile t5"><span class="flank-sheen"></span><span class="flank-ring"></span></div>
-        </div>
-      </div>
-      <div class="hero-flank hero-flank-right" aria-hidden="true">
-        <div class="flank-layer flank-layer-back">
-          <span class="flank-aura aura-a"></span>
-          <span class="flank-aura aura-b"></span>
-          <span class="flank-aura aura-c"></span>
-          <span class="flank-dots"></span>
-        </div>
-        <div class="flank-layer flank-layer-mid">
-          <span class="flank-rail"><span class="flank-bead-track"><span class="flank-bead"></span></span><span class="flank-node n1"></span><span class="flank-node n2"></span><span class="flank-node n3"></span></span>
-          <div class="flank-tile t1"><span class="flank-sheen"></span></div>
-          <div class="flank-tile t2"><span class="flank-sheen"></span></div>
-        </div>
-        <div class="flank-layer flank-layer-front">
-          <div class="flank-tile t3"><span class="flank-sheen"></span><span class="flank-ui"><i class="ui-dot"></i><i class="ui-bar w-a"></i><i class="ui-bar w-b"></i><i class="ui-bar w-c"></i></span></div>
-          <div class="flank-tile t4"><span class="flank-sheen"></span></div>
-          <div class="flank-tile t5"><span class="flank-sheen"></span><span class="flank-ring"></span></div>
-        </div>
-      </div>
-
-      <div class="hero-content">
-        <span class="eyebrow-pill eyebrow-tint">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          {L.eyebrow}
-        </span>
-
-        <h1 class="hero-title" id="hero-title">
-          {L.h1a}<br />{L.h1b}
-        </h1>
-
-        <p class="hero-lead">{L.lead}</p>
-
-        <div class="hero-cta-row">
-          <a class="pill-btn pill-btn-dark" href="#workflows">
-            <span>{L.cta1}</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a class="pill-btn pill-btn-light" href="#contact">
-            <span>{L.cta2}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
-
-      <nav class="hero-shortcut-bar" aria-label={zh ? '快速跳转三条工作流' : 'Jump to starter workflows'}>
-        {L.shortcuts.map((s) => (
-          <a class="shortcut-item" href={s.href}>
-            <span class="shortcut-num">{s.num}</span>
-            <span>{s.label}</span>
-            <span class="shortcut-chevron" aria-hidden="true">›</span>
-          </a>
-        ))}
-      </nav>
-
-      <div class="hero-sub-links">
-        {L.subLinks.map((lnk, idx) => (
-          <>
-            {idx > 0 && <span class="hero-sub-sep" aria-hidden="true">|</span>}
-            <a href={lnk.href}>{lnk.label}</a>
-          </>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 01 Core Workflows -->
-  <section class="section-block" id="workflows" aria-labelledby="wf-sec-title">
-    <div class="container">
-      <div class="sec-head">
-        <div class="sec-head-copy">
-          <span class="eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span>{L.wfEyebrow}</span>
-          <h2 id="wf-sec-title">{L.wfTitle}</h2>
-          <p>{L.wfLead}</p>
-        </div>
-        <a class="sec-link" href={localePath(locale, '/workflows/')}>
-          <span>{L.wfAll}</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
-
-      <div class="wf-cards-grid">
-        {cardData.map((card) => {
-          const href = localePath(locale, `/workflows/${card.slug}/`);
-          return (
-            <a class="wf-preview-card" id={`wf-${card.slug}`} href={href}>
-              <div class="wf-card-meta">
-                <div class="wf-card-num">
-                  <span>{card.num}</span>
-                  {card.team}
-                </div>
-                <span class="wf-card-cat">{card.cat}</span>
-              </div>
-
-              <h3>{card.title}</h3>
-
-              <ol class="wf-card-steps">
-                {card.steps.map((st, idx) => (
-                  <li>
-                    <span class="wf-step-i">0{idx + 1}</span>
-                    <div class="wf-step-body">
-                      <strong>{st.t}</strong>
-                      {st.d}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-
-              <div class="mini-ui">
-                {card.tint === 'indigo' && (
-                  <div class="mini-ui-box mini-ui-indigo" aria-hidden="true">
-                    <div class="mini-ui-head">
-                      <span>{zh ? '询盘待审核队列' : 'Inquiry Review Queue'}</span>
-                      <span class="mini-ui-sub">CRM · LIVE</span>
-                    </div>
-                    <div class="mini-row">
-                      <span class="mini-row-title">{zh ? 'RFQ #2048 · 德国买家 · 2,000 pcs' : 'RFQ #2048 · DE Buyer · 2,000 pcs'}</span>
-                      <span class="mini-badge badge-indigo">{zh ? '待审核草稿' : 'Draft ready'}</span>
-                    </div>
-                    <div class="mini-row">
-                      <span class="mini-row-title">{zh ? 'RFQ #2049 · 美国询盘 · 规格缺失' : 'RFQ #2049 · US Lead · Missing spec'}</span>
-                      <span class="mini-badge badge-amber">{zh ? '异常队列' : 'Exception'}</span>
-                    </div>
-                    <div class="mini-row">
-                      <span class="mini-row-title">{zh ? 'RFQ #2050 · 老客户复购 · CRM 已匹配' : 'RFQ #2050 · Existing CRM account'}</span>
-                      <span class="mini-badge badge-mint">{zh ? '已建草稿' : 'Synced'}</span>
-                    </div>
-                  </div>
-                )}
-
-                {card.tint === 'sky' && (
-                  <div class="mini-ui-box mini-ui-sky" aria-hidden="true">
-                    <div class="mini-ui-head">
-                      <span>{zh ? 'SKU-8842 · 多站点上架校验' : 'SKU-8842 · Multi-Market Check'}</span>
-                      <span class="mini-ui-sub">3 MARKETS</span>
-                    </div>
-                    <div class="mini-bar-row">
-                      <div class="mini-bar-top">
-                        <span>{zh ? '美国站 (EN · in/lb)' : 'US Store (EN · in/lb)'}</span>
-                        <span class="mini-badge badge-mint">4/4</span>
-                      </div>
-                      <div class="mini-bar-track"><div class="mini-bar-fill" style="width:100%"></div></div>
-                    </div>
-                    <div class="mini-bar-row">
-                      <div class="mini-bar-top">
-                        <span>{zh ? '德国站 (DE · cm/kg)' : 'DE Store (DE · cm/kg)'}</span>
-                        <span class="mini-badge badge-amber">{zh ? '1 项单位冲突' : '1 unit conflict'}</span>
-                      </div>
-                      <div class="mini-bar-track"><div class="mini-bar-fill is-warn" style="width:75%"></div></div>
-                    </div>
-                    <div class="mini-bar-row">
-                      <div class="mini-bar-top">
-                        <span>{zh ? '日本站 (JA · 规格已对齐)' : 'JP Store (JA · Spec verified)'}</span>
-                        <span class="mini-badge badge-sky">4/4</span>
-                      </div>
-                      <div class="mini-bar-track"><div class="mini-bar-fill" style="width:100%"></div></div>
-                    </div>
-                  </div>
-                )}
-
-                {card.tint === 'mint' && (
-                  <div class="mini-ui-box mini-ui-mint" aria-hidden="true">
-                    <div class="mini-ui-head">
-                      <span>{zh ? 'SEO + GEO 发布与引用清单' : 'SEO + GEO QA & Citations'}</span>
-                      <span class="mini-ui-sub">AUTO QA</span>
-                    </div>
-                    <div class="mini-row">
-                      <span class="mini-row-title">{zh ? '双语 hreflang & JSON-LD 校验' : 'Bilingual hreflang & JSON-LD'}</span>
-                      <span class="mini-badge badge-mint">{zh ? '已通过' : 'Passed'}</span>
-                    </div>
-                    <div class="mini-row">
-                      <span class="mini-row-title">{zh ? 'llms.txt + IndexNow 主动推送' : 'llms.txt + IndexNow push'}</span>
-                      <span class="mini-badge badge-sky">{zh ? '已同步' : 'Synced'}</span>
-                    </div>
-                    <div class="mini-row">
-                      <span class="mini-row-title">{zh ? 'ChatGPT / Perplexity 品牌引用' : 'ChatGPT / Perplexity citations'}</span>
-                      <span class="mini-badge badge-indigo">{zh ? '每周追踪' : 'Weekly check'}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div class="wf-card-foot">
-                <span>{L.wfDetail}</span>
-              </div>
-            </a>
-          );
-        })}
-      </div>
-    </div>
-  </section>
-
-  <!-- 02 Interactive Time-Savings Calculator -->
-  <section class="section-block" id="calculator" aria-labelledby="calc-sec-title">
-    <div id="scenarios"></div>
-    <div class="container">
-      <div class="sec-head">
-        <div class="sec-head-copy">
-          <span class="eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span>{L.calcEyebrow}</span>
-          <h2 id="calc-sec-title">{L.calcTitle}</h2>
-          <p>{L.calcLead}</p>
-        </div>
-      </div>
-
-      <div class="calc-tabs" role="tablist" aria-label={zh ? '选择业务场景' : 'Select workflow scenario'}>
-        {scenes.map((sc, i) => (
-          <button
-            class="calc-tab"
-            type="button"
-            role="tab"
-            id={`tab-sc-${i}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            aria-controls={`panel-sc-${i}`}
-            data-index={i}
-            data-vol={sc.vol}
-            data-cur={sc.cur}
-            data-pil={sc.pil}
-          >
-            {sc.tab}
-          </button>
-        ))}
-      </div>
-
-      <div class="calc-shell">
-        <div class="calc-left">
-          {scenes.map((sc, i) => (
-            <div
-              class="scene-panel"
-              id={`panel-sc-${i}`}
-              role="tabpanel"
-              aria-labelledby={`tab-sc-${i}`}
-              hidden={i !== 0}
-            >
-              <h3>{sc.title}</h3>
-              <div class="scene-group">
-                <span class="scene-label">{L.lblToday}</span>
-                <p>{sc.today}</p>
-              </div>
-              <div class="scene-group">
-                <span class="scene-label">{L.lblPilot}</span>
-                <p>{sc.pilot}</p>
-              </div>
-              <div class="scene-group">
-                <span class="scene-label">{L.lblCheck}</span>
-                <p>{sc.check}</p>
-              </div>
-              <div class="scene-foot">
-                <a class="scene-link" href={localePath(locale, `/workflows/${sc.slug}/`)}>
-                  {zh ? `查看对应工作流：${wfBySlug.get(sc.slug)?.title ?? sc.tab} ↗` : `View blueprint: ${wfBySlug.get(sc.slug)?.title ?? sc.tab} ↗`}
-                </a>
-              </div>
+      <!-- Hero (preserves bddae54 animated frosted-glass flanks & parallax) -->
+      <section class="hero-wrap" aria-labelledby="hero-title">
+        <div class="hero-panel">
+          <div class="hero-flank hero-flank-left" aria-hidden="true">
+            <div class="flank-layer flank-layer-back">
+              <span class="flank-aura aura-a"></span>
+              <span class="flank-aura aura-b"></span>
+              <span class="flank-aura aura-c"></span>
+              <span class="flank-dots"></span>
             </div>
-          ))}
-        </div>
-
-        <form class="calc-right" id="calc-form" aria-label={zh ? '每周工时试算器' : 'Weekly hours calculator'}>
-          <div class="calc-right-head">
-            <span class="calc-right-title">{L.calcRightTitle}</span>
-            <button class="calc-reset-btn" type="button" id="calc-reset">{L.calcReset}</button>
+            <div class="flank-layer flank-layer-mid">
+              <span class="flank-rail"><span class="flank-bead-track"><span class="flank-bead"></span></span><span class="flank-node n1"></span><span class="flank-node n2"></span><span class="flank-node n3"></span></span>
+              <div class="flank-tile t1"><span class="flank-sheen"></span></div>
+              <div class="flank-tile t2"><span class="flank-sheen"></span><span class="flank-ui"><i class="ui-dot"></i><i class="ui-bar w-a"></i><i class="ui-bar w-b"></i><i class="ui-bar w-c"></i></span></div>
+            </div>
+            <div class="flank-layer flank-layer-front">
+              <div class="flank-tile t3"><span class="flank-sheen"></span></div>
+              <div class="flank-tile t4"><span class="flank-sheen"></span></div>
+              <div class="flank-tile t5"><span class="flank-sheen"></span><span class="flank-ring"></span></div>
+            </div>
           </div>
-
-          <div class="calc-fields">
-            <div class="calc-field">
-              <div class="calc-field-top">
-                <label for="c-vol">{L.calcVol}</label>
-                <output class="calc-val-pill" id="o-vol" for="c-vol">40</output>
-              </div>
-              <input class="calc-range" id="c-vol" type="range" min="5" max="200" step="1" value="40" />
+          <div class="hero-flank hero-flank-right" aria-hidden="true">
+            <div class="flank-layer flank-layer-back">
+              <span class="flank-aura aura-a"></span>
+              <span class="flank-aura aura-b"></span>
+              <span class="flank-aura aura-c"></span>
+              <span class="flank-dots"></span>
             </div>
-
-            <div class="calc-field">
-              <div class="calc-field-top">
-                <label for="c-cur">{L.calcCur}</label>
-                <output class="calc-val-pill" id="o-cur" for="c-cur">18</output>
-              </div>
-              <input class="calc-range" id="c-cur" type="range" min="5" max="150" step="1" value="18" />
+            <div class="flank-layer flank-layer-mid">
+              <span class="flank-rail"><span class="flank-bead-track"><span class="flank-bead"></span></span><span class="flank-node n1"></span><span class="flank-node n2"></span><span class="flank-node n3"></span></span>
+              <div class="flank-tile t1"><span class="flank-sheen"></span></div>
+              <div class="flank-tile t2"><span class="flank-sheen"></span></div>
             </div>
-
-            <div class="calc-field">
-              <div class="calc-field-top">
-                <label for="c-pil">{L.calcPil}</label>
-                <output class="calc-val-pill" id="o-pil" for="c-pil">8</output>
-              </div>
-              <input class="calc-range" id="c-pil" type="range" min="2" max="120" step="1" value="8" />
+            <div class="flank-layer flank-layer-front">
+              <div class="flank-tile t3"><span class="flank-sheen"></span><span class="flank-ui"><i class="ui-dot"></i><i class="ui-bar w-a"></i><i class="ui-bar w-b"></i><i class="ui-bar w-c"></i></span></div>
+              <div class="flank-tile t4"><span class="flank-sheen"></span></div>
+              <div class="flank-tile t5"><span class="flank-sheen"></span><span class="flank-ring"></span></div>
             </div>
           </div>
 
-          <div class="calc-bars" aria-hidden="true">
-            <div class="calc-bar-item">
-              <span class="calc-bar-lbl">{L.calcBarCur}</span>
-              <div class="calc-bar-track"><div class="calc-bar-cur" id="bar-cur" style="width:100%"></div></div>
-              <span class="calc-bar-num" id="num-cur">12.0 {L.calcHoursUnit}</span>
-            </div>
-            <div class="calc-bar-item">
-              <span class="calc-bar-lbl">{L.calcBarPil}</span>
-              <div class="calc-bar-track"><div class="calc-bar-pil" id="bar-pil" style="width:44%"></div></div>
-              <span class="calc-bar-num" id="num-pil">5.3 {L.calcHoursUnit}</span>
-            </div>
-          </div>
-
-          <div class="calc-result" aria-live="polite">
-            <div class="calc-big">
-              {L.calcSavedPrefix} <span id="r-week">6.7</span> {L.calcHoursUnit}
-            </div>
-            <div class="calc-sub-metrics">
-              {L.calcMonthPrefix} <strong id="r-month">28.9</strong> h · {L.calcPerPrefix} <strong id="r-per">10</strong> {L.calcMinUnit}
-            </div>
-            <p class="calc-note" id="calc-note" data-note={L.calcNote} data-warn={L.calcWarn}>{L.calcNote}</p>
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 Workflow Handoff & Reliability Architecture -->
-  <section class="section-block" id="handoff" aria-labelledby="handoff-sec-title">
-    <div class="container">
-      <div class="sec-head">
-        <div class="sec-head-copy">
-          <span class="eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span>{L.handoffEyebrow}</span>
-          <h2 id="handoff-sec-title">{L.handoffTitle}</h2>
-          <p>{L.handoffLead}</p>
-        </div>
-      </div>
-
-      <div class="handoff-card">
-        <div class="pipeline-nodes" role="tablist" aria-label={zh ? '工作流四节点' : 'Four workflow stages'}>
-          {nodes.map((nd, i) => (
-            <button
-              class:list={['pipe-node', nd.isReview && 'is-review']}
-              type="button"
-              role="tab"
-              id={`tab-nd-${i}`}
-              aria-selected={i === 0 ? 'true' : 'false'}
-              aria-controls={`panel-nd-${i}`}
-              data-node-index={i}
-            >
-              <div class="pipe-top">
-                <span class="pipe-num">{nd.n}</span>
-                <span class="pipe-dot" aria-hidden="true"></span>
-              </div>
-              <strong>{nd.t}</strong>
-              <span class="pipe-desc">{nd.d}</span>
-            </button>
-          ))}
-        </div>
-
-        <div class="node-detail-wrap">
-          {nodes.map((nd, i) => (
-            <div
-              class="node-panel"
-              id={`panel-nd-${i}`}
-              role="tabpanel"
-              aria-labelledby={`tab-nd-${i}`}
-              hidden={i !== 0}
-            >
-              <div class="node-panel-head">
-                <h3>{nd.n} · {nd.t}</h3>
-                <p>{nd.desc}</p>
-              </div>
-              <div class="node-cols">
-                {nd.cols.map(([k, v]) => (
-                  <div class="node-col">
-                    <span class="node-col-k">{k}</span>
-                    <p>{v}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 Dark Delivery Method Showcase -->
-  <section class="section-block" id="delivery" aria-labelledby="delivery-sec-title">
-    <div class="container">
-      <div class="dark-showcase">
-        <div class="dark-grid">
-          <div class="dark-left">
-            <span class="eyebrow-pill eyebrow-dark">
+          <div class="hero-content">
+            <span class="eyebrow-pill eyebrow-tint">
               <span class="eyebrow-dot" aria-hidden="true"></span>
-              {L.methodEyebrow}
+              {L.eyebrow}
             </span>
-            <h2 id="delivery-sec-title">{L.methodTitle}</h2>
-            <p>{L.methodLead}</p>
-            <a class="pill-btn pill-btn-white" href="#contact">
-              <span>{L.methodCta}</span>
-              <span aria-hidden="true">↗</span>
+
+            <h1 class="hero-title" id="hero-title">
+              {L.h1a}<br />{L.h1b}
+            </h1>
+
+            <p class="hero-lead">{L.lead}</p>
+
+            <div class="hero-cta-row">
+              <a class="pill-btn pill-btn-dark" href="#workflows">
+                <span>{L.cta1}</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a class="pill-btn pill-btn-light" href="#contact">
+                <span>{L.cta2}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <nav class="hero-shortcut-bar" aria-label={zh ? '快速跳转三条工作流' : 'Jump to starter workflows'}>
+            {L.shortcuts.map((s) => (
+              <a class="shortcut-item" href={s.href}>
+                <span class="shortcut-num">{s.num}</span>
+                <span>{s.label}</span>
+                <span class="shortcut-chevron" aria-hidden="true">›</span>
+              </a>
+            ))}
+          </nav>
+
+          <div class="hero-sub-links">
+            {L.subLinks.map((lnk, idx) => (
+              <>
+                {idx > 0 && <span class="hero-sub-sep" aria-hidden="true">|</span>}
+                <a href={lnk.href}>{lnk.label}</a>
+              </>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 Core Workflows -->
+      <section class="section-block" id="workflows" aria-labelledby="wf-sec-title">
+        <div class="container">
+          <div class="sec-head">
+            <div class="sec-head-copy">
+              <span class="eyebrow-pill eyebrow-light">{L.wfEyebrow}</span>
+              <h2 id="wf-sec-title">{L.wfTitle}</h2>
+              <p>{L.wfLead}</p>
+            </div>
+            <a class="pill-btn pill-btn-light" href={localePath(locale, '/workflows/')}>
+              <span>{L.wfAll}</span>
+              <span aria-hidden="true">→</span>
             </a>
           </div>
 
-          <div class="dark-steps">
-            {steps.map((st, i) => (
-              <div class="step-item" data-open={i === 0 ? 'true' : 'false'}>
-                <button class="step-btn" type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
-                  <span class="step-num">{st.n}</span>
-                  <span class="step-title">{st.t}</span>
-                  <span class="step-plus" aria-hidden="true">+</span>
-                </button>
-                <div class="step-panel">
-                  <div>
-                    <div class="step-panel-in">
-                      <p>{st.p}</p>
-                      <div class="step-meta">
-                        {st.chips.map((c) => <span class="step-chip">{c}</span>)}
-                      </div>
+          <div class="wf-showcase-grid">
+            {wfCards.map((card, cIdx) => {
+              const href = localePath(locale, `/workflows/${card.slug}/`);
+              return (
+                <article class="wf-preview-card wf-card-v5" id={`wf-${card.slug}`} data-wf-card={cIdx}>
+                  <div class="wf-card-top">
+                    <span class="wf-badge">{card.badge}</span>
+                    <span class="wf-metric-chip">{card.metric}</span>
+                  </div>
+                  <h3 class="wf-card-title">{card.title}</h3>
+
+                  <ol class="wf-step-list">
+                    {card.steps.map((st, sIdx) => (
+                      <li class="wf-step-item">
+                        <span class="wf-step-num">{sIdx + 1}</span>
+                        <div>
+                          <strong>{st.title}</strong>
+                          <p>{st.desc}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <div class="wf-mini-ui">
+                    <div class="wf-mini-tabs" role="tablist" aria-label={zh ? '切换工作流预览阶段' : 'Switch workflow preview state'}>
+                      {card.tabs.map((tb, tIdx) => (
+                        <button
+                          type="button"
+                          class="wf-mini-tab"
+                          role="tab"
+                          aria-selected={tIdx === 0 ? 'true' : 'false'}
+                          data-wf-tab={tIdx}
+                        >
+                          {tb.label}
+                        </button>
+                      ))}
                     </div>
+
+                    {card.tabs.map((tb, tIdx) => (
+                      <div class="wf-mini-panel" role="tabpanel" hidden={tIdx !== 0} data-wf-panel={tIdx}>
+                        <div class="wf-mini-head">
+                          <span class="wf-mini-title">{tb.head}</span>
+                          <span class="wf-mini-status">{tb.status}</span>
+                        </div>
+                        <dl class="wf-mini-rows">
+                          {tb.rows.map((row) => (
+                            <div class="wf-mini-row">
+                              <dt>{row.k}</dt>
+                              <dd>{row.v}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div class="wf-card-foot">
+                    <a class="wf-detail-link" href={href}>{L.wfDetail}</a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 Scenario Benchmarks & ROI Calculator -->
+      <section class="section-block" id="benchmarks" aria-labelledby="bench-sec-title">
+        <div class="container">
+          <div class="sec-head">
+            <div class="sec-head-copy">
+              <span class="eyebrow-pill eyebrow-light">{L.benchEyebrow}</span>
+              <h2 id="bench-sec-title">{L.benchTitle}</h2>
+              <p>{L.benchLead}</p>
+            </div>
+          </div>
+
+          <!-- 3 Large-Metric Scenario Benchmark Cards -->
+          <div class="bench-grid">
+            {benchmarks.map((b) => (
+              <article class="bench-card">
+                <span class="bench-badge">{b.tag}</span>
+                <div class="bench-metric">{b.metric}</div>
+                <h3 class="bench-label">{b.label}</h3>
+                <p class="bench-desc">{b.desc}</p>
+                <a class="bench-link" href={b.href}>{b.cta}</a>
+              </article>
+            ))}
+          </div>
+
+          <!-- Visual Output Snapshot Strip -->
+          <div class="snap-wrap">
+            <div class="snap-kicker">{L.benchStripLabel}</div>
+            <div class="snap-grid">
+              {snapshots.map((s) => (
+                <div class="snap-card">
+                  <div class="snap-top">
+                    <span class="snap-meta">{s.kicker}</span>
+                    <span class="snap-pill">{s.pill}</span>
+                  </div>
+                  <strong class="snap-title">{s.title}</strong>
+                  <dl class="snap-lines">
+                    {s.lines.map(([k, v]) => (
+                      <div class="snap-line">
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Upgraded 4-Scenario Split Calculator -->
+          <div class="sub-block" id="calculator">
+            <div id="scenarios"></div>
+            <div class="sub-head">
+              <h3>{L.calcSubTitle}</h3>
+              <p>{L.calcSubLead}</p>
+            </div>
+
+            <div class="calc-shell">
+              <div class="calc-left">
+                <div class="calc-tabs" role="tablist" aria-label={zh ? '选择试点场景' : 'Select pilot scenario'}>
+                  {ui.scenarios.tabs.map((label, i) => (
+                    <button
+                      type="button"
+                      class="calc-tab"
+                      role="tab"
+                      id={`tab-sc-${i}`}
+                      aria-selected={i === 0 ? 'true' : 'false'}
+                      aria-controls={`panel-sc-${i}`}
+                      data-sc-idx={i}
+                      data-vol={calcDefaults[i].vol}
+                      data-cur={calcDefaults[i].cur}
+                      data-pil={calcDefaults[i].pil}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {ui.scenarios.items.map((item, i) => (
+                  <div
+                    class="calc-panel"
+                    role="tabpanel"
+                    id={`panel-sc-${i}`}
+                    aria-labelledby={`tab-sc-${i}`}
+                    hidden={i !== 0}
+                  >
+                    <div class="calc-compare-item">
+                      <span class="calc-compare-lbl">{L.lblToday}</span>
+                      <p>{item.today}</p>
+                    </div>
+                    <div class="calc-compare-item is-pilot">
+                      <span class="calc-compare-lbl">{L.lblPilot}</span>
+                      <p>{item.pilot}</p>
+                    </div>
+                    <div class="calc-compare-item">
+                      <span class="calc-compare-lbl">{L.lblCheck}</span>
+                      <p>{item.check}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <form class="calc-right" id="calc-form" aria-label={zh ? '每周工时试算器' : 'Weekly hours calculator'}>
+                <div class="calc-right-head">
+                  <span class="calc-right-title">{L.calcRightTitle}</span>
+                  <button class="calc-reset-btn" type="button" id="calc-reset">{L.calcReset}</button>
+                </div>
+
+                <div class="calc-field">
+                  <div class="calc-field-top">
+                    <label for="c-vol">{L.calcVol}</label>
+                    <output class="calc-val-pill" id="o-vol" for="c-vol">40</output>
+                  </div>
+                  <input class="calc-range" id="c-vol" type="range" min="5" max="200" step="1" value="40" />
+                </div>
+
+                <div class="calc-field">
+                  <div class="calc-field-top">
+                    <label for="c-cur">{L.calcCur}</label>
+                    <output class="calc-val-pill" id="o-cur" for="c-cur">18</output>
+                  </div>
+                  <input class="calc-range" id="c-cur" type="range" min="5" max="150" step="1" value="18" />
+                </div>
+
+                <div class="calc-field">
+                  <div class="calc-field-top">
+                    <label for="c-pil">{L.calcPil}</label>
+                    <output class="calc-val-pill" id="o-pil" for="c-pil">8</output>
+                  </div>
+                  <input class="calc-range" id="c-pil" type="range" min="2" max="120" step="1" value="8" />
+                </div>
+
+                <div class="calc-bars" aria-hidden="true">
+                  <div class="calc-bar-row">
+                    <span class="calc-bar-lbl">{L.calcBarCur}</span>
+                    <div class="calc-bar-track"><div class="calc-bar-cur" id="bar-cur" style="width:100%"></div></div>
+                    <span class="calc-bar-num" id="num-cur">12.0 {L.calcHoursUnit}</span>
+                  </div>
+                  <div class="calc-bar-row">
+                    <span class="calc-bar-lbl">{L.calcBarPil}</span>
+                    <div class="calc-bar-track"><div class="calc-bar-pil" id="bar-pil" style="width:44%"></div></div>
+                    <span class="calc-bar-num" id="num-pil">5.3 {L.calcHoursUnit}</span>
+                  </div>
+                </div>
+
+                <div class="calc-result-box" aria-live="polite">
+                  <div class="calc-big-line">
+                    {L.calcSavedPrefix} <span id="r-week">6.7</span> {L.calcHoursUnit}
+                  </div>
+                  <div class="calc-sub-line">
+                    {L.calcMonthPrefix} <strong id="r-month">28.9</strong> h · {L.calcPerPrefix} <strong id="r-per">10</strong> {L.calcMinUnit}
+                  </div>
+                  <div class="calc-extra-line">
+                    {L.calcExtraPrefix} <strong id="r-extra">50</strong> {L.calcExtraSuffix}
+                  </div>
+                  <p class="calc-note" id="calc-note" data-note={L.calcNote} data-warn={L.calcWarn}>{L.calcNote}</p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 Service Tracks & Handoff Boundary -->
+      <section class="section-block" id="services" aria-labelledby="svc-sec-title">
+        <div class="container">
+          <div class="sec-head">
+            <div class="sec-head-copy">
+              <span class="eyebrow-pill eyebrow-light">{L.svcEyebrow}</span>
+              <h2 id="svc-sec-title">{L.svcTitle}</h2>
+              <p>{L.svcLead}</p>
+            </div>
+          </div>
+
+          <!-- 3 Switchable Service Tabs -->
+          <div class="svc-card">
+            <div class="svc-tabs" role="tablist" aria-label={zh ? '服务板块切换' : 'Service tracks'}>
+              {serviceTracks.map((tr, i) => (
+                <button
+                  type="button"
+                  class="svc-tab"
+                  role="tab"
+                  id={`tab-svc-${i}`}
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  aria-controls={`panel-svc-${i}`}
+                  data-svc-idx={i}
+                >
+                  <span class="svc-tab-num">0{i + 1}</span>
+                  <span>{tr.tab}</span>
+                </button>
+              ))}
+            </div>
+
+            {serviceTracks.map((tr, i) => (
+              <div
+                class="svc-panel"
+                role="tabpanel"
+                id={`panel-svc-${i}`}
+                aria-labelledby={`tab-svc-${i}`}
+                hidden={i !== 0}
+              >
+                <div class="svc-copy">
+                  <span class="svc-badge">{tr.badge}</span>
+                  <h3>{tr.title}</h3>
+                  <p class="svc-desc">{tr.desc}</p>
+                  <div class="svc-tag-row">
+                    {tr.tags.map((tg) => (
+                      <span class="svc-tag">{tg}</span>
+                    ))}
+                  </div>
+                  <ul class="svc-bullets">
+                    {tr.bullets.map((bl) => (
+                      <li>{bl}</li>
+                    ))}
+                  </ul>
+                  <a class="svc-cta" href="#contact">{zh ? '围绕该板块预约试点沟通 →' : 'Scope a pilot in this track →'}</a>
+                </div>
+
+                <div class="svc-flow" aria-label={zh ? '服务工作流示意图' : 'Service flow diagram'}>
+                  <div class="svc-flow-col">
+                    <span class="svc-flow-kicker">{zh ? '输入源' : 'Inputs'}</span>
+                    {tr.flow.inputs.map((inp) => (
+                      <div class="svc-flow-node">{inp}</div>
+                    ))}
+                  </div>
+                  <div class="svc-flow-arrow" aria-hidden="true">→</div>
+                  <div class="svc-flow-center">
+                    <span class="svc-flow-kicker">{zh ? 'AI 规则与推理' : 'AI Rules Engine'}</span>
+                    <div class="svc-flow-core">{tr.flow.engine}</div>
+                    <div class="svc-flow-gate">
+                      <span class="svc-gate-dot" aria-hidden="true"></span>
+                      {tr.flow.gate}
+                    </div>
+                  </div>
+                  <div class="svc-flow-arrow" aria-hidden="true">→</div>
+                  <div class="svc-flow-col">
+                    <span class="svc-flow-kicker">{zh ? '双路输出' : 'Dual Outputs'}</span>
+                    {tr.flow.outputs.map((out) => (
+                      <div class="svc-flow-node is-out">{out}</div>
+                    ))}
                   </div>
                 </div>
               </div>
             ))}
-          </div>
-        </div>
 
-        <div class="dark-pillars">
-          {pillars.map((pl) => (
-            <div class="pillar-item">
-              <strong>{pl.t}</strong>
-              <p>{pl.d}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 About JumpFDE -->
-  <section class="section-block" id="about" aria-labelledby="about-sec-title">
-    <div class="container">
-      <div class="about-grid">
-        <div class="about-card">
-          <span class="eyebrow-pill eyebrow-tint"><span class="eyebrow-dot" aria-hidden="true"></span>{L.aboutEyebrow}</span>
-          <h2 id="about-sec-title">{L.aboutTitle}</h2>
-          <p>{L.aboutP1}</p>
-          <p>{L.aboutP2}</p>
-        </div>
-        <div class="about-facts">
-          {L.facts.map((f) => (
-            <div class="fact-card">
-              <span class="fact-k">{f.k}</span>
-              <strong>{f.t}</strong>
-              <p>{f.d}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 FAQ -->
-  <section class="section-block" id="faq" aria-labelledby="faq-sec-title">
-    <div class="container">
-      <div class="sec-head">
-        <div class="sec-head-copy">
-          <span class="eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span>{L.faqEyebrow}</span>
-          <h2 id="faq-sec-title">{L.faqTitle}</h2>
-        </div>
-      </div>
-
-      <div class="faq-card">
-        {ui.faq.items.map((item, i) => (
-          <div class="faq-item" data-open={i === 0 ? 'true' : 'false'}>
-            <button class="faq-q" type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
-              <span>{item.q}</span>
-              <span class="faq-plus" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-a">
-              <div><p>{item.a}</p></div>
+            <div class="svc-bestfor">
+              <span class="svc-bestfor-lbl">{L.svcBestForLabel}</span>
+              <div class="svc-bestfor-grid">
+                {L.svcBestFor.map((bf) => (
+                  <div class="svc-bf-item">
+                    <strong>{bf.title}</strong>
+                    <span>{bf.desc}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        ))}
-      </div>
-    </div>
-  </section>
 
-  <ContactCta locale={locale} />
+          <!-- Interactive 4-Node Handoff Boundary (kept right below) -->
+          <div class="sub-block" id="handoff">
+            <div class="sub-head">
+              <h3>{L.handoffSubTitle}</h3>
+              <p>{L.handoffSubLead}</p>
+            </div>
+
+            <div class="handoff-board">
+              <div class="handoff-nodes" role="tablist" aria-label={zh ? '工作流交接节点' : 'Workflow handoff nodes'}>
+                {handoffNodes.map((nd, i) => (
+                  <button
+                    type="button"
+                    class="handoff-node"
+                    role="tab"
+                    id={`tab-nd-${i}`}
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    aria-controls={`panel-nd-${i}`}
+                    data-nd-idx={i}
+                  >
+                    <span class="nd-top">
+                      <span class="nd-num">{nd.num}</span>
+                      <span class="nd-tag">{nd.tag}</span>
+                    </span>
+                    <strong>{nd.title}</strong>
+                    <span class="nd-short">{nd.short}</span>
+                  </button>
+                ))}
+              </div>
+
+              {handoffNodes.map((nd, i) => (
+                <div
+                  class="handoff-detail"
+                  role="tabpanel"
+                  id={`panel-nd-${i}`}
+                  aria-labelledby={`tab-nd-${i}`}
+                  hidden={i !== 0}
+                >
+                  <div class="hd-main">
+                    <span class="hd-badge">{nd.num} · {nd.tag}</span>
+                    <h4>{nd.title}</h4>
+                    <p>{nd.detail}</p>
+                  </div>
+                  <dl class="hd-meta">
+                    <div>
+                      <dt>{zh ? '输入' : 'Input'}</dt>
+                      <dd>{nd.ioIn}</dd>
+                    </div>
+                    <div>
+                      <dt>{zh ? '输出' : 'Output'}</dt>
+                      <dd>{nd.ioOut}</dd>
+                    </div>
+                    <div>
+                      <dt>{zh ? '风控边界' : 'Guardrail'}</dt>
+                      <dd>{nd.guard}</dd>
+                    </div>
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 Interactive Enterprise Workbench Gallery -->
+      <section class="section-block" id="workbenches" aria-labelledby="wb-sec-title">
+        <div class="container">
+          <div class="sec-head">
+            <div class="sec-head-copy">
+              <span class="eyebrow-pill eyebrow-light">{L.wbEyebrow}</span>
+              <h2 id="wb-sec-title">{L.wbTitle}</h2>
+              <p>{L.wbLead}</p>
+            </div>
+          </div>
+
+          <div class="wb-grid">
+            {workbenches.map((wb) => (
+              <article class="wb-card" id={wb.id}>
+                <div class="wb-ui-frame" aria-hidden="true">
+                  <div class="wb-ui-bar">
+                    <span class="wb-dots"><i></i><i></i><i></i></span>
+                    <span class="wb-ui-title">{wb.uiHeader}</span>
+                  </div>
+                  <div class="wb-ui-body">
+                    {wb.uiRows.map((r) => (
+                      <div class={`wb-ui-row is-${r.state}`}>
+                        <span class="wb-ui-tag">{r.tag}</span>
+                        <span class="wb-ui-main">{r.title}</span>
+                        <span class="wb-ui-meta">{r.meta}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div class="wb-copy">
+                  <span class="wb-badge">{wb.badge}</span>
+                  <h3>{wb.title}</h3>
+                  <p>{wb.desc}</p>
+                  <a class="wb-link" href={wb.href}>{wb.cta}</a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="wb-foot-bar">
+            <p>{L.wbFooterNote}</p>
+            <a class="pill-btn pill-btn-dark" href="#contact">{L.wbFooterCta}</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 5-Stage Business Chain & About JumpFDE -->
+      <section class="section-block" id="chain-about" aria-labelledby="chain-sec-title">
+        <div class="container">
+          <div class="sec-head" id="chain">
+            <div class="sec-head-copy">
+              <span class="eyebrow-pill eyebrow-light">{L.chainEyebrow}</span>
+              <h2 id="chain-sec-title">{L.chainTitle}</h2>
+              <p>{L.chainLead}</p>
+            </div>
+          </div>
+
+          <!-- 5 Clickable Business-Chain Cards -->
+          <div class="chain-shell">
+            <div class="chain-cards" role="tablist" aria-label={zh ? '企业业务链路五环节' : '5-stage business chain'}>
+              {chainStages.map((st, i) => (
+                <button
+                  type="button"
+                  class="chain-card"
+                  role="tab"
+                  id={`tab-ch-${i}`}
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  aria-controls={`panel-ch-${i}`}
+                  data-ch-idx={i}
+                >
+                  <span class="chain-num">{st.num}</span>
+                  <strong>{st.name}</strong>
+                  <span class="chain-short">{st.short}</span>
+                </button>
+              ))}
+            </div>
+
+            {chainStages.map((st, i) => (
+              <div
+                class="chain-detail"
+                role="tabpanel"
+                id={`panel-ch-${i}`}
+                aria-labelledby={`tab-ch-${i}`}
+                hidden={i !== 0}
+              >
+                <div class="chain-split">
+                  <div class="chain-box is-ai">
+                    <span class="chain-box-lbl">{L.chainAiLabel}</span>
+                    <p>{st.ai}</p>
+                  </div>
+                  <div class="chain-box is-human">
+                    <span class="chain-box-lbl">{L.chainHumanLabel}</span>
+                    <p>{st.human}</p>
+                  </div>
+                </div>
+                <div class="chain-meta-bar">
+                  <div><span>{L.chainSysLabel}</span><strong>{st.systems}</strong></div>
+                  <div><span>{L.chainOutLabel}</span><strong>{st.output}</strong></div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <!-- Upgraded About JumpFDE Section -->
+          <div class="about-v5" id="about">
+            <div class="about-top-grid">
+              <div class="about-intro-card">
+                <span class="eyebrow-pill eyebrow-tint">{L.aboutSubEyebrow}</span>
+                <h3>{L.aboutTitle}</h3>
+                <blockquote class="geo-def-quote">{L.aboutGeoDef}</blockquote>
+                <p class="about-p">{L.aboutP1}</p>
+              </div>
+
+              <div class="founder-card">
+                <div class="founder-head">
+                  <div class="founder-avatar" aria-hidden="true">JF</div>
+                  <div>
+                    <strong class="founder-name">JumpFDE · junbaby</strong>
+                    <span class="founder-role">{zh ? '独立企业 FDE AI 交付负责人' : 'Independent Enterprise FDE AI Lead'}</span>
+                  </div>
+                </div>
+                <dl class="founder-facts">
+                  {ui.about.facts.map(([k, v]) => (
+                    <div class="founder-fact">
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div class="founder-links">
+                  <a href={CONTACT.mailto}>{CONTACT.email}</a>
+                  <a href={CONTACT.github} rel="me noopener" target="_blank">GitHub ↗</a>
+                  <a href={CONTACT.x} rel="me noopener" target="_blank">X ↗</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-pillars">
+              {aboutPillars.map((p) => (
+                <article class="about-pillar-card">
+                  <span class="ap-num">{p.num}</span>
+                  <h4>{p.title}</h4>
+                  <p>{p.desc}</p>
+                </article>
+              ))}
+            </div>
+
+            <div class="stack-strip">
+              <span class="stack-lbl">{L.aboutStackLabel}</span>
+              <div class="stack-pills">
+                {stackBadges.map((b) => (
+                  <span class="stack-pill">{b}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 Delivery Method & Acceptance -->
+      <section class="section-block" id="delivery" aria-labelledby="delivery-sec-title">
+        <div class="container">
+          <div class="dark-showcase">
+            <div class="dark-grid">
+              <div class="dark-left">
+                <span class="eyebrow-pill eyebrow-dark">
+                  <span class="eyebrow-dot" aria-hidden="true"></span>
+                  {L.methodEyebrow}
+                </span>
+                <h2 id="delivery-sec-title">{L.methodTitle}</h2>
+                <p>{L.methodLead}</p>
+                <div class="dark-cta-wrap">
+                  <a class="pill-btn pill-btn-light" href="#contact">
+                    <span>{L.methodCta}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- 4-Step Interactive Dark Accordion -->
+              <div class="dark-accordion" id="delivery-accordion">
+                {deliverySteps.map((st, idx) => (
+                  <div class={`da-item ${idx === 0 ? 'is-open' : ''}`} data-da-item={idx}>
+                    <button
+                      type="button"
+                      class="da-trigger"
+                      aria-expanded={idx === 0 ? 'true' : 'false'}
+                      aria-controls={`da-panel-${idx}`}
+                    >
+                      <span class="da-num">{st.n}</span>
+                      <span class="da-title">{st.title}</span>
+                      <span class="da-dur">{st.dur}</span>
+                      <span class="da-icon" aria-hidden="true">+</span>
+                    </button>
+                    <div class="da-panel" id={`da-panel-${idx}`} hidden={idx !== 0}>
+                      <p>{st.desc}</p>
+                      <span class="da-deliv">{st.deliverable}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Acceptance Pillars + Expandable Handover Package Drawer -->
+          <div class="acc-wrap">
+            <h3 class="acc-heading">{L.accTitle}</h3>
+            <div class="acc-grid">
+              {acceptancePillars.map((ap) => (
+                <article class="acc-card">
+                  <span class="acc-num">{ap.num}</span>
+                  <h4>{ap.title}</h4>
+                  <p>{ap.desc}</p>
+                </article>
+              ))}
+            </div>
+
+            <details class="acc-drawer" id="acceptance-drawer">
+              <summary class="acc-drawer-summary">
+                <span class="acc-drawer-open">{L.accDrawerBtn}</span>
+                <span class="acc-drawer-close">{L.accDrawerClose}</span>
+                <span class="acc-drawer-chevron" aria-hidden="true">↓</span>
+              </summary>
+              <div class="acc-drawer-body">
+                <div class="handover-grid">
+                  {handoverPackage.map((hp) => (
+                    <div class="handover-card">
+                      <span class="hp-tag">{hp.tag}</span>
+                      <h4>{hp.title}</h4>
+                      <ul>
+                        {hp.items.map((it) => (
+                          <li>{it}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 Engagement Models, GEO Comparison & 8 FAQs -->
+      <section class="section-block" id="engagement" aria-labelledby="eng-sec-title">
+        <div class="container">
+          <div class="sec-head">
+            <div class="sec-head-copy">
+              <span class="eyebrow-pill eyebrow-light">{L.engEyebrow}</span>
+              <h2 id="eng-sec-title">{L.engTitle}</h2>
+              <p>{L.engLead}</p>
+            </div>
+          </div>
+
+          <!-- 2 Engagement Model Cards -->
+          <div class="eng-grid">
+            {engagements.map((eg) => (
+              <article class={`eng-card ${eg.featured ? 'is-featured' : ''}`}>
+                <span class="eng-badge">{eg.badge}</span>
+                <h3>{eg.title}</h3>
+                <p class="eng-sub">{eg.subtitle}</p>
+                <div class="eng-timeline">{eg.timeline}</div>
+                <ul class="eng-list">
+                  {eg.items.map((it) => (
+                    <li>{it}</li>
+                  ))}
+                </ul>
+                <a class={`pill-btn ${eg.featured ? 'pill-btn-dark' : 'pill-btn-light'}`} href="#contact">
+                  <span>{eg.cta}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <!-- Citation-Ready GEO Comparison Table -->
+          <div class="cmp-card">
+            <div class="cmp-head">
+              <h3>{L.cmpTitle}</h3>
+              <p>{L.cmpLead}</p>
+            </div>
+            <div class="cmp-scroll">
+              <table class="cmp-table">
+                <thead>
+                  <tr>
+                    {L.cmpCols.map((col, idx) => (
+                      <th scope="col" class={idx === 3 ? 'is-highlight' : undefined}>{col}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparisonRows.map((row) => (
+                    <tr>
+                      <th scope="row">{row[0]}</th>
+                      <td>{row[1]}</td>
+                      <td>{row[2]}</td>
+                      <td class="is-highlight">{row[3]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 8 Comprehensive FAQs (1:1 synced with JSON-LD FAQPage) -->
+          <div class="faq-sub-block" id="faq">
+            <div class="sub-head">
+              <h3>{L.faqTitle}</h3>
+              <p>{L.faqLead}</p>
+            </div>
+            <div class="faq-list">
+              {ui.faq.items.map((item, idx) => (
+                <details class="faq-item" open={idx === 0}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dark Bottom Contact CTA -->
+      <ContactCta locale={locale} />
     </div>
   </div>
 </BaseLayout>
 
 <script>
-  // Calculator + Scenario tabs
-  const vol = document.getElementById('c-vol') as HTMLInputElement | null;
-  const cur = document.getElementById('c-cur') as HTMLInputElement | null;
-  const pil = document.getElementById('c-pil') as HTMLInputElement | null;
-  const scTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.calc-tab'));
-  const scPanels = Array.from(document.querySelectorAll<HTMLElement>('.scene-panel'));
+  // 1. Core Workflow Card Mini-Tabs (Input / Output / Review)
+  document.querySelectorAll<HTMLElement>('[data-wf-card]').forEach((card) => {
+    const tabs = Array.from(card.querySelectorAll<HTMLButtonElement>('[data-wf-tab]'));
+    const panels = Array.from(card.querySelectorAll<HTMLElement>('[data-wf-panel]'));
+    tabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)));
+        panels.forEach((p, i) => { p.hidden = i !== idx; });
+      });
+    });
+  });
 
-  let activeDefaults = { vol: 40, cur: 18, pil: 8 };
-  const hoursUnit = document.documentElement.lang.startsWith('zh') ? '小时' : 'h';
+  // 2. 4-Scenario Tabs + Weekly Time-Savings Calculator (with Extra Tasks Completed)
+  const scTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sc-idx]'));
+  const scPanels = scTabs.map((_, i) => document.getElementById(`panel-sc-${i}`));
+  const volIn = document.getElementById('c-vol') as HTMLInputElement | null;
+  const curIn = document.getElementById('c-cur') as HTMLInputElement | null;
+  const pilIn = document.getElementById('c-pil') as HTMLInputElement | null;
+  const oVol = document.getElementById('o-vol');
+  const oCur = document.getElementById('o-cur');
+  const oPil = document.getElementById('o-pil');
+  const barCur = document.getElementById('bar-cur') as HTMLElement | null;
+  const barPil = document.getElementById('bar-pil') as HTMLElement | null;
+  const numCur = document.getElementById('num-cur');
+  const numPil = document.getElementById('num-pil');
+  const rWeek = document.getElementById('r-week');
+  const rMonth = document.getElementById('r-month');
+  const rPer = document.getElementById('r-per');
+  const rExtra = document.getElementById('r-extra');
+  const noteEl = document.getElementById('calc-note') as HTMLElement | null;
+  const resetBtn = document.getElementById('calc-reset');
 
-  function updateCalc() {
-    if (!vol || !cur || !pil) return;
-    const v = +vol.value;
-    const c = +cur.value;
-    const p = +pil.value;
+  let activeSc = 0;
+  const hoursUnit = numCur?.textContent?.trim().split(' ').slice(1).join(' ') || 'hrs';
 
-    document.getElementById('o-vol')!.textContent = String(v);
-    document.getElementById('o-cur')!.textContent = String(c);
-    document.getElementById('o-pil')!.textContent = String(p);
+  function renderCalc() {
+    if (!volIn || !curIn || !pilIn) return;
+    const vol = Number(volIn.value);
+    const cur = Number(curIn.value);
+    const pil = Number(pilIn.value);
+    if (oVol) oVol.textContent = String(vol);
+    if (oCur) oCur.textContent = String(cur);
+    if (oPil) oPil.textContent = String(pil);
 
-    for (const el of [vol, cur, pil]) {
-      const pct = ((+el.value - +el.min) / (+el.max - +el.min)) * 100;
-      el.style.setProperty('--p', `${pct}%`);
-    }
-
-    const curH = (v * c) / 60;
-    const pilH = (v * p) / 60;
+    const curH = (vol * cur) / 60;
+    const pilH = (vol * pil) / 60;
     const maxH = Math.max(curH, pilH, 0.1);
-    const barCur = document.getElementById('bar-cur');
-    const barPil = document.getElementById('bar-pil');
-    if (barCur) barCur.style.width = `${Math.round((curH / maxH) * 100)}%`;
-    if (barPil) barPil.style.width = `${Math.round((pilH / maxH) * 100)}%`;
-    const numCur = document.getElementById('num-cur');
-    const numPil = document.getElementById('num-pil');
+    if (barCur) barCur.style.width = `${Math.max(6, Math.round((curH / maxH) * 100))}%`;
+    if (barPil) barPil.style.width = `${Math.max(6, Math.round((pilH / maxH) * 100))}%`;
     if (numCur) numCur.textContent = `${curH.toFixed(1)} ${hoursUnit}`;
     if (numPil) numPil.textContent = `${pilH.toFixed(1)} ${hoursUnit}`;
 
-    const per = c - p;
-    const week = Math.max(0, (v * per) / 60);
-    const month = week * 4.33;
-    document.getElementById('r-week')!.textContent = week.toFixed(1);
-    document.getElementById('r-month')!.textContent = month.toFixed(1);
-    document.getElementById('r-per')!.textContent = String(per > 0 ? per : 0);
+    const savedMin = Math.max(0, cur - pil);
+    const savedW = (vol * savedMin) / 60;
+    const savedM = savedW * 4.33;
+    const extraTasks = pil > 0 && savedMin > 0 ? Math.floor((vol * savedMin) / pil) : 0;
 
-    const note = document.getElementById('calc-note')!;
-    note.textContent = per <= 0 ? note.dataset.warn! : note.dataset.note!;
-    note.classList.toggle('calc-warn', per <= 0);
+    if (rWeek) rWeek.textContent = savedW.toFixed(1);
+    if (rMonth) rMonth.textContent = savedM.toFixed(1);
+    if (rPer) rPer.textContent = String(savedMin);
+    if (rExtra) rExtra.textContent = String(extraTasks);
+    if (noteEl) {
+      noteEl.textContent = cur <= pil ? (noteEl.dataset.warn || '') : (noteEl.dataset.note || '');
+    }
   }
 
-  scTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const idx = Number(tab.dataset.index || '0');
-      scTabs.forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)));
-      scPanels.forEach((p, i) => { p.hidden = i !== idx; });
-      activeDefaults = {
-        vol: Number(tab.dataset.vol || '40'),
-        cur: Number(tab.dataset.cur || '18'),
-        pil: Number(tab.dataset.pil || '8'),
-      };
-      if (vol && cur && pil) {
-        vol.value = String(activeDefaults.vol);
-        cur.value = String(activeDefaults.cur);
-        pil.value = String(activeDefaults.pil);
-        updateCalc();
+  function selectScenario(idx: number) {
+    activeSc = idx;
+    scTabs.forEach((btn, i) => btn.setAttribute('aria-selected', String(i === idx)));
+    scPanels.forEach((p, i) => { if (p) p.hidden = i !== idx; });
+    const tab = scTabs[idx];
+    if (tab && volIn && curIn && pilIn) {
+      volIn.value = tab.dataset.vol || '40';
+      curIn.value = tab.dataset.cur || '18';
+      pilIn.value = tab.dataset.pil || '8';
+      renderCalc();
+    }
+  }
+
+  scTabs.forEach((btn, i) => btn.addEventListener('click', () => selectScenario(i)));
+  [volIn, curIn, pilIn].forEach((el) => el?.addEventListener('input', renderCalc));
+  resetBtn?.addEventListener('click', () => selectScenario(activeSc));
+  renderCalc();
+
+  // 3. Service Track Tabs
+  const svcTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-svc-idx]'));
+  const svcPanels = svcTabs.map((_, i) => document.getElementById(`panel-svc-${i}`));
+  svcTabs.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      svcTabs.forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)));
+      svcPanels.forEach((p, i) => { if (p) p.hidden = i !== idx; });
+    });
+  });
+
+  // 4. Handoff 4-Node Tabs
+  const ndTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-nd-idx]'));
+  const ndPanels = ndTabs.map((_, i) => document.getElementById(`panel-nd-${i}`));
+  ndTabs.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      ndTabs.forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)));
+      ndPanels.forEach((p, i) => { if (p) p.hidden = i !== idx; });
+    });
+  });
+
+  // 5. 5-Stage Business Chain Tabs
+  const chTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ch-idx]'));
+  const chPanels = chTabs.map((_, i) => document.getElementById(`panel-ch-${i}`));
+  chTabs.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      chTabs.forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)));
+      chPanels.forEach((p, i) => { if (p) p.hidden = i !== idx; });
+    });
+  });
+
+  // 6. Dark Delivery 4-Step Accordion
+  const daItems = Array.from(document.querySelectorAll<HTMLElement>('[data-da-item]'));
+  daItems.forEach((item) => {
+    const trigger = item.querySelector<HTMLButtonElement>('.da-trigger');
+    const panel = item.querySelector<HTMLElement>('.da-panel');
+    trigger?.addEventListener('click', () => {
+      const wasOpen = item.classList.contains('is-open');
+      daItems.forEach((other) => {
+        other.classList.remove('is-open');
+        other.querySelector('.da-trigger')?.setAttribute('aria-expanded', 'false');
+        const op = other.querySelector<HTMLElement>('.da-panel');
+        if (op) op.hidden = true;
+      });
+      if (!wasOpen) {
+        item.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        if (panel) panel.hidden = false;
       }
     });
   });
 
-  if (vol && cur && pil) {
-    [vol, cur, pil].forEach((el) => el.addEventListener('input', updateCalc));
-    document.getElementById('calc-reset')?.addEventListener('click', () => {
-      vol.value = String(activeDefaults.vol);
-      cur.value = String(activeDefaults.cur);
-      pil.value = String(activeDefaults.pil);
-      updateCalc();
-    });
-    document.getElementById('calc-form')?.addEventListener('submit', (e) => e.preventDefault());
-    updateCalc();
-  }
-
-  // Handoff 4-node pipeline
-  const ndTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.pipe-node'));
-  const ndPanels = Array.from(document.querySelectorAll<HTMLElement>('.node-panel'));
-  ndTabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.nodeIndex || '0');
-      ndTabs.forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)));
-      ndPanels.forEach((p, i) => { p.hidden = i !== idx; });
-    });
-  });
-
-  // Accordions (Delivery Steps + FAQ)
-  function bindAccordion(btnSel: string, itemSel: string) {
-    document.querySelectorAll<HTMLButtonElement>(btnSel).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const item = btn.closest<HTMLElement>(itemSel);
-        if (!item) return;
-        const next = item.dataset.open !== 'true';
-        item.dataset.open = String(next);
-        btn.setAttribute('aria-expanded', String(next));
-      });
-    });
-  }
-  bindAccordion('.step-btn', '.step-item');
-  bindAccordion('.faq-q', '.faq-item');
-
-  // Desktop sticky Page Guide scroll percentage + active section tracking
+  // 7. Left-rail Page Guide scroll progress + active section
   const pgPct = document.getElementById('pg-pct');
-  const pgFill = document.getElementById('pg-fill');
-  const pgLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.page-guide a[data-pg-target]'));
+  const pgFill = document.getElementById('pg-fill') as HTMLElement | null;
+  const pgLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-pg-target]'));
   const pgTargets = pgLinks
-    .map((a) => ({ a, id: a.dataset.pgTarget!, el: document.getElementById(a.dataset.pgTarget!) }))
-    .filter((x): x is { a: HTMLAnchorElement; id: string; el: HTMLElement } => Boolean(x.el));
+    .map((lnk) => ({ id: lnk.dataset.pgTarget || '', el: document.getElementById(lnk.dataset.pgTarget || '') }))
+    .filter((x) => x.el !== null);
 
   function updatePageGuide() {
-    const doc = document.documentElement;
-    const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
-    const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100)));
     if (pgPct) pgPct.textContent = `${pct}%`;
     if (pgFill) pgFill.style.width = `${pct}%`;
 
-    if (pgTargets.length > 0) {
-      const marker = window.scrollY + window.innerHeight * 0.3;
-      let activeId = pgTargets[0].id;
-      for (const t of pgTargets) {
-        if (t.el.offsetTop <= marker) activeId = t.id;
-      }
-      if (pct >= 98) activeId = pgTargets[pgTargets.length - 1].id;
-      pgLinks.forEach((lnk) => {
-        lnk.classList.toggle('is-active', lnk.dataset.pgTarget === activeId);
-      });
+    let activeId = pgTargets[0]?.id || '';
+    const marker = window.scrollY + 220;
+    for (const item of pgTargets) {
+      if (item.el && item.el.offsetTop <= marker) activeId = item.id;
     }
+    pgLinks.forEach((lnk) => {
+      lnk.classList.toggle('is-active', lnk.dataset.pgTarget === activeId);
+    });
   }
 
   let pgRaf = 0;
@@ -1110,7 +1042,8 @@ const guideItems = zh
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   updatePageGuide();
-  // Hero flank parallax (desktop fine pointer, respects reduced motion)
+
+  // 8. Hero flank parallax (desktop fine pointer, respects reduced motion) — preserved from bddae54
   const heroPanel = document.querySelector<HTMLElement>('.hero-panel');
   if (heroPanel && heroPanel.querySelector('.hero-flank')) {
     const rmq = window.matchMedia('(prefers-reduced-motion: reduce)');
