@@ -18,6 +18,7 @@ export function organization() {
       'Enterprise FDE AI transformation and custom workflow delivery for export, cross-border e-commerce, and agency operations teams, connecting lead gen, CRM, warehousing, and product-testing workflows.',
     founder: { '@id': PERSON_ID },
     sameAs: [CONTACT.github, CONTACT.x],
+    image: absoluteUrl('/favicon.svg'),
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'sales',
@@ -238,4 +239,108 @@ export function catalogGraph(locale: Locale, items: { slug: string; title: strin
       },
     ],
   };
+}
+
+export interface Crumb {
+  name: string;
+  url: string;
+}
+
+export function breadcrumbList(crumbs: Crumb[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: c.name,
+      item: absoluteUrl(c.url),
+    })),
+  };
+}
+
+export function subpageGraph(opts: {
+  locale: Locale;
+  url: string;
+  name: string;
+  description: string;
+  crumbs: Crumb[];
+  pageType?: 'WebPage' | 'CollectionPage';
+  service?: { name: string; serviceType: string; description: string; audience?: string };
+  article?: { headline: string; description: string; datePublished: string; dateModified?: string; keywords?: string[] };
+  faqs?: Array<{ q: string; a: string }>;
+  itemList?: Array<{ name: string; url: string }>;
+}) {
+  const graph: Record<string, unknown>[] = [
+    organization(),
+    person(),
+    website(opts.locale),
+    breadcrumbList(opts.crumbs),
+    {
+      '@type': opts.pageType ?? 'WebPage',
+      '@id': `${absoluteUrl(opts.url)}#webpage`,
+      url: absoluteUrl(opts.url),
+      name: opts.name,
+      description: opts.description,
+      inLanguage: opts.locale === 'zh' ? 'zh-Hans' : 'en',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+    },
+  ];
+
+  if (opts.service) {
+    graph.push({
+      '@type': 'Service',
+      '@id': `${absoluteUrl(opts.url)}#service`,
+      name: opts.service.name,
+      serviceType: opts.service.serviceType,
+      description: opts.service.description,
+      provider: { '@id': `${SITE_URL}/#person` },
+      url: absoluteUrl(opts.url),
+      areaServed: 'Worldwide',
+      ...(opts.service.audience
+        ? { audience: { '@type': 'BusinessAudience', audienceType: opts.service.audience } }
+        : {}),
+    });
+  }
+
+  if (opts.article) {
+    graph.push({
+      '@type': 'Article',
+      '@id': `${absoluteUrl(opts.url)}#article`,
+      headline: opts.article.headline,
+      description: opts.article.description,
+      datePublished: opts.article.datePublished,
+      dateModified: opts.article.dateModified ?? opts.article.datePublished,
+      inLanguage: opts.locale === 'zh' ? 'zh-Hans' : 'en',
+      author: { '@id': `${SITE_URL}/#person` },
+      publisher: { '@id': `${SITE_URL}/#person` },
+      mainEntityOfPage: { '@id': `${absoluteUrl(opts.url)}#webpage` },
+      ...(opts.article.keywords?.length ? { keywords: opts.article.keywords.join(', ') } : {}),
+    });
+  }
+
+  if (opts.faqs?.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${absoluteUrl(opts.url)}#faq`,
+      mainEntity: opts.faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    });
+  }
+
+  if (opts.itemList?.length) {
+    graph.push({
+      '@type': 'ItemList',
+      itemListElement: opts.itemList.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: item.name,
+        url: absoluteUrl(item.url),
+      })),
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
 }

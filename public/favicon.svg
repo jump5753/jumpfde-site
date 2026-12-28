@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#181A1B"/>
-  <path d="M16 5.5L18.4 13.6L26.5 16L18.4 18.4L16 26.5L13.6 18.4L5.5 16L13.6 13.6L16 5.5Z" fill="url(#g)"/>
-  <defs>
-    <linearGradient id="g" x1="5.5" y1="5.5" x2="26.5" y2="26.5" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#93C5FD"/>
-      <stop offset="0.52" stop-color="#3B5BFF"/>
-      <stop offset="1" stop-color="#2DD4BF"/>
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="JumpFDE">
+  <title>JumpFDE</title>
+  <style>
+    .rail { fill: #0F172A; }
+    .node { fill: #2563EB; }
+    @media (prefers-color-scheme: dark) {
+      .rail { fill: #F8FAFC; }
+    }
+  </style>
+  <path class="rail" d="M41 16 49 8H50V40L38 52H20L12 44V31L20 35V41L23 44H35L41 38Z"/>
+  <path class="rail" d="M28 18 36 10V35L31 40H26V32L28 30Z"/>
+  <path class="node" d="M57 24 63 30 57 36 51 30Z"/>
 </svg>

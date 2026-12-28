@@ -1,0 +1,24 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  items: Array<{ title: string; desc: string; href: string }>;
+}
+const { eyebrow, title, items } = Astro.props;
+---
+<section class="sub-section">
+  <div class="container">
+    <div class="sub-section-head">
+      <span class="eyebrow-pill">{eyebrow}</span>
+      <h2>{title}</h2>
+    </div>
+    <div class="sub-related-grid">
+      {items.map((item) => (
+        <a class="sub-related-card" href={item.href}>
+          <strong>{item.title} ↗</strong>
+          <span>{item.desc}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

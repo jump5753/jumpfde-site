@@ -1,0 +1,121 @@
+---
+import type { Block } from '../data/types';
+import { localePath, type Locale } from '../lib/site';
+
+interface Props { locale: Locale; blocks: Block[]; article?: boolean }
+const { locale, blocks, article = false } = Astro.props;
+const t = (v: { en: string; zh: string }) => v[locale];
+const href = (h: string) => (h.startsWith('#') || h.startsWith('http') ? h : localePath(locale, h.split('#')[0]) + (h.includes('#') ? '#' + h.split('#')[1] : ''));
+const colsClass = (n?: number) => (n === 2 ? 'sub-grid-2' : n === 4 ? 'sub-grid-4' : 'sub-grid-3');
+---
+{article ? (
+  <section class="sub-section">
+    <div class="container">
+      <div class="sub-article-body">
+        {blocks.map((b) => b.type === 'prose' && (
+          <div class="sub-article-section">
+            <h2>{t(b.title)}</h2>
+            {b.paragraphs.map((p) => <p>{t(p)}</p>)}
+            {b.callout && <div class="sub-callout">{t(b.callout)}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+) : blocks.map((b) => (
+  <section class="sub-section" id={(b as { id?: string }).id}>
+    <div class="container">
+      {b.type !== 'metrics' && (
+        <div class="sub-section-head">
+          {b.eyebrow && <span class="eyebrow-pill">{t(b.eyebrow)}</span>}
+          <h2>{t(b.title)}</h2>
+          {'lead' in b && b.lead && <p>{t(b.lead)}</p>}
+        </div>
+      )}
+
+      {b.type === 'prose' && (
+        <div class="sub-article-body">
+          <div class="sub-article-section">
+            {b.paragraphs.map((p) => <p>{t(p)}</p>)}
+            {b.callout && <div class="sub-callout">{t(b.callout)}</div>}
+          </div>
+        </div>
+      )}
+
+      {b.type === 'cards' && (
+        <div class={colsClass(b.cols)}>
+          {b.items.map((c) => c.href ? (
+            <a class="sub-card" href={href(c.href)}>
+              {c.kicker && <span class="sub-card-kicker">{t(c.kicker)}</span>}
+              <h3>{t(c.title)}</h3>
+              {(c.body.en || c.body.zh) && <p>{t(c.body)}</p>}
+              {c.footer && <span class="sub-card-footer">{t(c.footer)}</span>}
+            </a>
+          ) : (
+            <div class="sub-card">
+              {c.kicker && <span class="sub-card-kicker">{t(c.kicker)}</span>}
+              <h3>{t(c.title)}</h3>
+              {(c.body.en || c.body.zh) && <p>{t(c.body)}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {b.type === 'steps' && (
+        <div class="sub-flow-steps">
+          {b.items.map((s, i) => (
+            <div class="sub-flow-step">
+              <span class="sub-step-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{t(s.title)}</h3>
+              <p>{t(s.body)}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {b.type === 'checklist' && (
+        <div class="sub-card sub-card-soft">
+          <ul class="sub-checklist">
+            {b.items.map((it) => <li>{t(it)}</li>)}
+          </ul>
+        </div>
+      )}
+
+      {b.type === 'table' && (
+        <>
+          <div class="sub-table-wrap">
+            <table class="sub-table">
+              <thead>
+                <tr>{b.head.map((h, i) => <th class={b.highlight === i ? 'highlight-col' : undefined}>{t(h)}</th>)}</tr>
+              </thead>
+              <tbody>
+                {b.rows.map((row) => (
+                  <tr>{row.map((cell, i) => <td class={b.highlight === i ? 'highlight-col' : undefined}>{t(cell)}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {b.note && <p class="sub-benchmark-note">{t(b.note)}</p>}
+        </>
+      )}
+
+      {b.type === 'metrics' && (
+        <>
+          <div class="sub-section-head">
+            {b.eyebrow && <span class="eyebrow-pill">{t(b.eyebrow)}</span>}
+            <h2>{t(b.title)}</h2>
+          </div>
+          <div class="sub-benchmark-strip">
+            {b.items.map((m) => (
+              <div class="sub-benchmark-item">
+                <div class="metric-val">{t(m.value)}</div>
+                <div class="metric-lbl">{t(m.label)}</div>
+              </div>
+            ))}
+          </div>
+          {b.note && <p class="sub-benchmark-note">{t(b.note)}</p>}
+        </>
+      )}
+    </div>
+  </section>
+))}

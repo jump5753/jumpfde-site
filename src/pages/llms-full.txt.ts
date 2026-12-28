@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE_URL, CONTACT } from '../lib/site';
 import { t } from '../lib/i18n';
+import { clusterFullText } from '../lib/llms-clusters';
 
 async function load() {
   const all = await getCollection('workflows');
@@ -81,6 +82,7 @@ export const GET: APIRoute = async () => {
     ui.faq.items.forEach((f) => out.push(`### ${f.q}`, '', f.a, ''));
   }
 
+  out.push(...clusterFullText());
   out.push('---', '', '## Contact', '');
   out.push(`- Email: ${CONTACT.email}`, `- GitHub: ${CONTACT.github}`, `- X: ${CONTACT.x}`, '', '© 2026 JumpFDE', '');
   return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

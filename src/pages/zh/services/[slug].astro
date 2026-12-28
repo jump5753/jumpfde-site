@@ -1,0 +1,16 @@
+---
+import SubpageView from '../../../components/SubpageView.astro';
+import { pagesUnder } from '../../../data/pages';
+
+export function getStaticPaths() {
+  const prefix = '/services/';
+  const exclude = ['social'];
+  return pagesUnder(prefix)
+    .map((page) => page.path.slice(prefix.length).replace(/\/$/, ''))
+    .filter((slug) => slug && !slug.includes('/') && !exclude.includes(slug))
+    .map((slug) => ({ params: { slug: slug } }));
+}
+const prefix = '/services/';
+const page = pagesUnder(prefix).find((p) => p.path === `${prefix}${Astro.params.slug}/`)!;
+---
+<SubpageView locale="zh" page={page} />

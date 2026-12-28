@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SubpageHero from './SubpageHero.astro';
+import SubpageBlocks from './SubpageBlocks.astro';
+import FaqBlock from './FaqBlock.astro';
+import RelatedLinks from './RelatedLinks.astro';
+import ContactCta from './ContactCta.astro';
+import { subpageGraph } from '../lib/jsonld';
+import { localePath, type Locale } from '../lib/site';
+import type { PageDef } from '../data/types';
+import { resolveRelated } from '../data/pages';
+
+interface Props { locale: Locale; page: PageDef }
+const { locale, page } = Astro.props;
+const zh = locale === 'zh';
+const t = (v: { en: string; zh: string }) => v[locale];
+const url = localePath(locale, page.path);
+const crumbs = page.crumbs.map((c) => ({ name: t(c.name), url: localePath(locale, c.path) }));
+const faqs = (page.faqs ?? []).map((f) => ({ q: t(f.q), a: t(f.a) }));
+const related = resolveRelated(page).map((r) => ({
+  title: t(r.title),
+  desc: t(r.desc),
+  href: r.href.startsWith('#') ? r.href : localePath(locale, r.href.split('#')[0]) + (r.href.includes('#') ? '#' + r.href.split('#')[1] : ''),
+}));
+const isHub = page.kind === 'hub';
+const itemList = isHub
+  ? page.blocks.flatMap((b) => (b.type === 'cards' ? b.items : [])).filter((c) => c.href && !c.href.startsWith('#')).map((c) => ({ name: t(c.title), url: localePath(locale, c.href!.split('#')[0]) }))
+  : undefined;
+
+const jsonLd = subpageGraph({
+  locale,
+  url,
+  name: t(page.metaTitle),
+  description: t(page.metaDesc),
+  crumbs,
+  pageType: isHub ? 'CollectionPage' : 'WebPage',
+  service: page.service ? { name: t(page.service.name), serviceType: t(page.service.serviceType), description: t(page.metaDesc), audience: page.service.audience ? t(page.service.audience) : undefined } : undefined,
+  article: page.article ? { headline: t(page.title), description: t(page.metaDesc), datePublished: page.article.datePublished, keywords: page.article.keywords.map(t) } : undefined,
+  faqs: faqs.length ? faqs : undefined,
+  itemList: itemList && itemList.length ? itemList : undefined,
+});
+
+const contact = localePath(locale, '/') + '#contact';
+const secondary = page.kind === 'article' || page.kind === 'resource'
+  ? { label: zh ? '查看交付能力' : 'See delivery capabilities', href: localePath(locale, '/capabilities/') }
+  : { label: zh ? '查看案例与场景' : 'See cases & scenarios', href: localePath(locale, '/cases/') };
+---
+<BaseLayout locale={locale} title={t(page.metaTitle)} description={t(page.metaDesc)} jsonLd={jsonLd} type={page.kind === 'article' ? 'article' : 'website'}>
+  <SubpageHero
+    crumbs={crumbs}
+    eyebrow={t(page.eyebrow)}
+    title={t(page.title)}
+    lead={t(page.lead)}
+    chips={(page.chips ?? []).map(t)}
+    primaryCta={{ label: zh ? '预约试点' : 'Book a pilot', href: contact }}
+    secondaryCta={secondary}
+  />
+  <SubpageBlocks locale={locale} blocks={page.blocks} article={page.kind === 'article'} />
+  {faqs.length > 0 && <FaqBlock eyebrow={zh ? '常见问题' : 'FAQ'} title={zh ? '常见问题解答' : 'Frequently asked questions'} items={faqs} />}
+  {related.length > 0 && <RelatedLinks eyebrow={zh ? '继续了解' : 'Keep exploring'} title={zh ? '相关页面' : 'Related pages'} items={related} />}
+  <ContactCta locale={locale} compact />
+</BaseLayout>

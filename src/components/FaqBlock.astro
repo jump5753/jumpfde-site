@@ -1,0 +1,24 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  items: Array<{ q: string; a: string }>;
+}
+const { eyebrow, title, items } = Astro.props;
+---
+<section class="sub-section">
+  <div class="container">
+    <div class="sub-section-head">
+      <span class="eyebrow-pill">{eyebrow}</span>
+      <h2>{title}</h2>
+    </div>
+    <div class="sub-faq-list">
+      {items.map((item, idx) => (
+        <details class="sub-faq-item" open={idx === 0}>
+          <summary>{item.q}</summary>
+          <div class="sub-faq-answer">{item.a}</div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

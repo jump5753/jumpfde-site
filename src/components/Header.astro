@@ -1,38 +1,124 @@
 ---
 import { localePath, neutralPath, type Locale } from '../lib/site';
-import { t } from '../lib/i18n';
+import { getSiteNav } from '../data/nav';
+
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const ui = t(locale);
 const zh = locale === 'zh';
 const path = neutralPath(Astro.url.pathname);
 const home = localePath(locale, '/');
 const enHref = localePath('en', path);
 const zhHref = localePath('zh', path);
-const onHome = path === '/';
-const anchor = (id: string) => (onHome ? `#${id}` : `${home}#${id}`);
+const nav = getSiteNav(locale);
+const isActive = (targetPath: string) => {
+  const n = neutralPath(targetPath);
+  return path === n || (n !== '/' && path.startsWith(n));
+};
 ---
 <header class="site-header" id="site-header">
   <div class="container header-inner">
-    <a class="brand" href={home} aria-label="JumpFDE">
-      <span class="brand-text">JumpFDE</span>
-      <svg class="brand-spark" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <path d="M10 1.5L11.9 8.1L18.5 10L11.9 11.9L10 18.5L8.1 11.9L1.5 10L8.1 8.1L10 1.5Z" fill="url(#jf-spark)"/>
-        <defs>
-          <linearGradient id="jf-spark" x1="1.5" y1="1.5" x2="18.5" y2="18.5" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#3B5BFF"/>
-            <stop offset="1" stop-color="#0EA5E9"/>
-          </linearGradient>
-        </defs>
+    <a class="brand" href={home} aria-label={zh ? 'JumpFDE 首页' : 'JumpFDE Home'}>
+      <svg class="brand-mark" viewBox="0 0 64 64" width="24" height="24" fill="none" aria-hidden="true">
+        <path d="M41 16 49 8H50V40L38 52H20L12 44V31L20 35V41L23 44H35L41 38Z" fill="#0F172A"/>
+        <path d="M28 18 36 10V35L31 40H26V32L28 30Z" fill="#0F172A"/>
+        <path d="M57 24 63 30 57 36 51 30Z" fill="#2563EB"/>
       </svg>
+      <span class="brand-text">JumpFDE</span>
     </a>
 
-    <nav class="nav-links" id="site-nav" aria-label={zh ? '主导航' : 'Main'}>
-      <a href={localePath(locale, '/workflows/')}>{zh ? '核心工作流' : 'Workflows'}</a>
-      <a href={anchor('calculator')}>{zh ? '工时试算' : 'Calculator'}</a>
-      <a href={anchor('handoff')}>{zh ? '交接边界' : 'Handoffs'}</a>
-      <a href={anchor('delivery')}>{zh ? '交付方法' : 'Method'}</a>
-      <a href={anchor('faq')}>{ui.nav.faq}</a>
+    <nav class="nav-links" id="site-nav" aria-label={zh ? '主导航' : 'Main navigation'}>
+      <div class="nav-dropdown" data-dropdown="services" data-open="false">
+        <button
+          type="button"
+          class="nav-dropdown-trigger"
+          aria-expanded="false"
+          aria-controls="mega-services"
+          aria-haspopup="true"
+        >
+          <span>{nav.services.trigger}</span>
+          <svg class="nav-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="mega-panel" id="mega-services" role="region" aria-label={nav.services.trigger}>
+          <a class="mega-top-bar" href={nav.services.allHref}>
+            <span>{nav.services.allLabel}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <div class="mega-grid">
+            <div class="mega-col">
+              <span class="mega-heading">{nav.services.audienceHeading}</span>
+              {nav.services.audiences.map((item) => (
+                <a class="mega-link" href={item.href}>{item.label}</a>
+              ))}
+            </div>
+            <div class="mega-col">
+              <span class="mega-heading">{nav.services.businessHeading}</span>
+              {nav.services.businessTypes.map((item) => (
+                <a class="mega-link" href={item.href}>{item.label}</a>
+              ))}
+            </div>
+            <div class="mega-col mega-col-social">
+              <a class="mega-social-title" href={nav.services.socialHref}>
+                <span>{nav.services.socialTitle}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <span class="mega-subheading">{nav.services.socialSubheading}</span>
+              {nav.services.socialPlatforms.map((item) => (
+                <a class="mega-link" href={item.href}>{item.label}</a>
+              ))}
+            </div>
+          </div>
+          <div class="mega-bottom-bar">
+            <span class="mega-heading">{nav.services.generalHeading}</span>
+            <a class="mega-general-link" href={nav.services.generalItem.href}>
+              <span>{nav.services.generalItem.label}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <a class="nav-item-link" href={nav.capabilities.href} aria-current={isActive('/capabilities/') ? 'page' : undefined}>
+        {nav.capabilities.label}
+      </a>
+      <a class="nav-item-link" href={nav.cases.href} aria-current={isActive('/cases/') ? 'page' : undefined}>
+        {nav.cases.label}
+      </a>
+      <a class="nav-item-link" href={nav.insights.href} aria-current={isActive('/insights/') ? 'page' : undefined}>
+        {nav.insights.label}
+      </a>
+
+      <div class="nav-dropdown" data-dropdown="impact" data-open="false">
+        <button
+          type="button"
+          class="nav-dropdown-trigger"
+          aria-expanded="false"
+          aria-controls="drop-impact"
+          aria-haspopup="true"
+        >
+          <span>{nav.impact.trigger}</span>
+          <svg class="nav-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="impact-panel" id="drop-impact" role="region" aria-label={nav.impact.trigger}>
+          <a class="impact-overview-link" href={nav.impact.overviewHref}>
+            <span>{nav.impact.overviewLabel}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          {nav.impact.items.map((item) => (
+            <a class="impact-item-link" href={item.href}>{item.label}</a>
+          ))}
+        </div>
+      </div>
+
+      <a class="nav-item-link" href={nav.resources.href} aria-current={isActive('/resources/') ? 'page' : undefined}>
+        {nav.resources.label}
+      </a>
+      <a class="nav-item-link" href={nav.compare.href} aria-current={isActive('/compare/') ? 'page' : undefined}>
+        {nav.compare.label}
+      </a>
     </nav>
 
     <div class="header-actions">
@@ -40,11 +126,17 @@ const anchor = (id: string) => (onHome ? `#${id}` : `${home}#${id}`);
         <a href={enHref} hreflang="en" lang="en" aria-current={locale === 'en' ? 'true' : undefined}>EN</a>
         <a href={zhHref} hreflang="zh-Hans" lang="zh-Hans" aria-current={locale === 'zh' ? 'true' : undefined}>中文</a>
       </div>
-      <a class="pill-btn pill-btn-dark header-cta" href={anchor('contact')}>
-        <span>{zh ? '预约试点' : 'Book a pilot'}</span>
+      <a class="pill-btn pill-btn-dark header-cta" href={nav.ctaHref}>
+        <span>{nav.ctaLabel}</span>
         <span aria-hidden="true">↗</span>
       </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label={zh ? '打开菜单' : 'Open menu'}>
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label={zh ? '打开菜单' : 'Open menu'}
+      >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
           <path d="M2.5 5H15.5M2.5 9H15.5M2.5 13H15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
@@ -53,17 +145,126 @@ const anchor = (id: string) => (onHome ? `#${id}` : `${home}#${id}`);
   </div>
 </header>
 
+<div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-label={zh ? '移动端导航' : 'Mobile navigation'}>
+  <div class="mobile-nav-list">
+    <details class="mobile-acc">
+      <summary>{nav.services.trigger} <span aria-hidden="true">⌄</span></summary>
+      <div class="mobile-acc-body">
+        <a href={nav.services.allHref}><strong>{nav.services.allLabel} ↗</strong></a>
+        <div class="mobile-acc-group">
+          <span class="mobile-acc-heading">{nav.services.audienceHeading}</span>
+          {nav.services.audiences.map((item) => <a href={item.href}>{item.label}</a>)}
+        </div>
+        <div class="mobile-acc-group">
+          <span class="mobile-acc-heading">{nav.services.businessHeading}</span>
+          {nav.services.businessTypes.map((item) => <a href={item.href}>{item.label}</a>)}
+        </div>
+        <div class="mobile-acc-group">
+          <span class="mobile-acc-heading">{nav.services.socialTitle}</span>
+          <a href={nav.services.socialHref}>{nav.services.socialTitle} ↗</a>
+          {nav.services.socialPlatforms.map((item) => <a href={item.href}>{item.label}</a>)}
+        </div>
+        <div class="mobile-acc-group">
+          <span class="mobile-acc-heading">{nav.services.generalHeading}</span>
+          <a href={nav.services.generalItem.href}>{nav.services.generalItem.label} ↗</a>
+        </div>
+      </div>
+    </details>
+
+    <a class="mobile-nav-link" href={nav.capabilities.href}>{nav.capabilities.label}</a>
+    <a class="mobile-nav-link" href={nav.cases.href}>{nav.cases.label}</a>
+    <a class="mobile-nav-link" href={nav.insights.href}>{nav.insights.label}</a>
+
+    <details class="mobile-acc">
+      <summary>{nav.impact.trigger} <span aria-hidden="true">⌄</span></summary>
+      <div class="mobile-acc-body">
+        <a href={nav.impact.overviewHref}><strong>{nav.impact.overviewLabel} ↗</strong></a>
+        {nav.impact.items.map((item) => <a href={item.href}>{item.label}</a>)}
+      </div>
+    </details>
+
+    <a class="mobile-nav-link" href={nav.resources.href}>{nav.resources.label}</a>
+    <a class="mobile-nav-link" href={nav.compare.href}>{nav.compare.label}</a>
+  </div>
+
+  <div class="mobile-drawer-footer">
+    <a class="pill-btn pill-btn-dark" href={nav.ctaHref}>{nav.ctaLabel} ↗</a>
+  </div>
+</div>
+
 <script>
   const header = document.getElementById('site-header');
-  const btn = header?.querySelector<HTMLButtonElement>('.menu-toggle');
-  btn?.addEventListener('click', () => {
-    const open = header!.classList.toggle('nav-open');
-    btn.setAttribute('aria-expanded', String(open));
+  const drawer = document.getElementById('mobile-drawer');
+  const menuBtn = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+  const dropdowns = Array.from(header?.querySelectorAll<HTMLElement>('.nav-dropdown') ?? []);
+
+  function closeAllDropdowns(except?: HTMLElement) {
+    for (const dd of dropdowns) {
+      if (dd === except) continue;
+      dd.dataset.open = 'false';
+      dd.querySelector<HTMLButtonElement>('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  for (const dd of dropdowns) {
+    const trigger = dd.querySelector<HTMLButtonElement>('.nav-dropdown-trigger');
+    let hoverTimer: number | undefined;
+
+    trigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = dd.dataset.open !== 'true';
+      closeAllDropdowns(willOpen ? dd : undefined);
+      dd.dataset.open = String(willOpen);
+      trigger.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    dd.addEventListener('mouseenter', () => {
+      if (window.innerWidth <= 960) return;
+      clearTimeout(hoverTimer);
+      closeAllDropdowns(dd);
+      dd.dataset.open = 'true';
+      trigger?.setAttribute('aria-expanded', 'true');
+    });
+
+    dd.addEventListener('mouseleave', () => {
+      if (window.innerWidth <= 960) return;
+      hoverTimer = window.setTimeout(() => {
+        dd.dataset.open = 'false';
+        trigger?.setAttribute('aria-expanded', 'false');
+      }, 140);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as Node | null;
+    if (target && !header?.contains(target)) {
+      closeAllDropdowns();
+    }
   });
-  header?.querySelectorAll('#site-nav a').forEach((a) =>
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllDropdowns();
+      if (drawer?.dataset.open === 'true') {
+        drawer.dataset.open = 'false';
+        header?.classList.remove('nav-open');
+        menuBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+  });
+
+  menuBtn?.addEventListener('click', () => {
+    const willOpen = drawer?.dataset.open !== 'true';
+    if (drawer) drawer.dataset.open = String(willOpen);
+    header?.classList.toggle('nav-open', willOpen);
+    menuBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  drawer?.querySelectorAll('a').forEach((a) => {
     a.addEventListener('click', () => {
-      header.classList.remove('nav-open');
-      btn?.setAttribute('aria-expanded', 'false');
-    }),
-  );
+      drawer.dataset.open = 'false';
+      header?.classList.remove('nav-open');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+    });
+  });
 </script>

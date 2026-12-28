@@ -1,0 +1,64 @@
+---
+import type { Crumb } from '../lib/jsonld';
+
+interface Props {
+  crumbs: Crumb[];
+  eyebrow: string;
+  title: string;
+  lead: string;
+  chips?: string[];
+  primaryCta?: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
+}
+
+const { crumbs, eyebrow, title, lead, chips = [], primaryCta, secondaryCta } = Astro.props;
+---
+<section class="sub-hero">
+  <div class="container">
+    <nav class="sub-breadcrumb" aria-label="Breadcrumb">
+      {crumbs.map((c, idx) => (
+        <>
+          {idx > 0 && <span aria-hidden="true">/</span>}
+          {idx === crumbs.length - 1 ? (
+            <span aria-current="page">{c.name}</span>
+          ) : (
+            <a href={c.url}>{c.name}</a>
+          )}
+        </>
+      ))}
+    </nav>
+
+    <div class="sub-hero-card">
+      <span class="eyebrow-pill eyebrow-tint">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        {eyebrow}
+      </span>
+      <h1 class="sub-hero-title">{title}</h1>
+      <p class="sub-hero-lead">{lead}</p>
+
+      {chips.length > 0 && (
+        <div class="sub-hero-meta">
+          {chips.map((chip) => (
+            <span class="sub-meta-chip">{chip}</span>
+          ))}
+        </div>
+      )}
+
+      {(primaryCta || secondaryCta) && (
+        <div class="sub-hero-actions">
+          {primaryCta && (
+            <a class="pill-btn pill-btn-dark" href={primaryCta.href}>
+              <span>{primaryCta.label}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {secondaryCta && (
+            <a class="pill-btn pill-btn-light" href={secondaryCta.href}>
+              <span>{secondaryCta.label}</span>
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </div>
+</section>

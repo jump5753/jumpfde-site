@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE_URL, CONTACT } from '../lib/site';
 import { t } from '../lib/i18n';
+import { clusterDirectory } from '../lib/llms-clusters';
 
 async function load() {
   const all = await getCollection('workflows');
@@ -38,7 +39,8 @@ export const GET: APIRoute = async () => {
   for (const w of en) lines.push(`- [${w.data.title}](${SITE_URL}/workflows/${w.data.slug}/): ${w.data.summary}`);
   lines.push('', '## 工作流蓝图（中文）', '');
   for (const w of zh) lines.push(`- [${w.data.title}](${SITE_URL}/zh/workflows/${w.data.slug}/): ${w.data.summary}`);
-  lines.push('', '## Contact', '');
+  lines.push(...clusterDirectory());
+  lines.push('## Contact', '');
   lines.push(`- Email: ${CONTACT.email}`);
   lines.push(`- GitHub: ${CONTACT.github}`);
   lines.push(`- X: ${CONTACT.x}`, '');
