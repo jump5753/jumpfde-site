@@ -160,9 +160,21 @@ export function faqPage(locale: Locale) {
 }
 
 export async function homeGraph(locale: Locale) {
+  const url = absoluteUrl(localePath(locale, '/'));
+  const webPage = {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: t(locale).meta.homeTitle,
+    description: t(locale).meta.homeDesc,
+    inLanguage: locale === 'zh' ? 'zh-Hans' : 'en',
+    isPartOf: { '@id': SITE_ID },
+    about: { '@id': ORG_ID },
+    primaryImageOfPage: absoluteUrl('/favicon.svg'),
+  };
   return {
     '@context': 'https://schema.org',
-    '@graph': [organization(), person(), website(locale), await service(locale), faqPage(locale)],
+    '@graph': [organization(), person(), website(locale), webPage, await service(locale), faqPage(locale)],
   };
 }
 
@@ -191,6 +203,7 @@ export function workflowGraph(
       },
       {
         '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: zh ? '首页' : 'Home', item: absoluteUrl(localePath(locale, '/')) },
           {
@@ -232,6 +245,7 @@ export function catalogGraph(locale: Locale, items: { slug: string; title: strin
       },
       {
         '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: zh ? '首页' : 'Home', item: absoluteUrl(localePath(locale, '/')) },
           { '@type': 'ListItem', position: 2, name: zh ? '工作流' : 'Workflows', item: url },
@@ -246,9 +260,10 @@ export interface Crumb {
   url: string;
 }
 
-export function breadcrumbList(crumbs: Crumb[]) {
+export function breadcrumbList(crumbs: Crumb[], pageUrl?: string) {
   return {
     '@type': 'BreadcrumbList',
+    ...(pageUrl ? { '@id': `${absoluteUrl(pageUrl)}#breadcrumb` } : {}),
     itemListElement: crumbs.map((c, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
@@ -274,7 +289,7 @@ export function subpageGraph(opts: {
     organization(),
     person(),
     website(opts.locale),
-    breadcrumbList(opts.crumbs),
+    breadcrumbList(opts.crumbs, opts.url),
     {
       '@type': opts.pageType ?? 'WebPage',
       '@id': `${absoluteUrl(opts.url)}#webpage`,
@@ -282,7 +297,9 @@ export function subpageGraph(opts: {
       name: opts.name,
       description: opts.description,
       inLanguage: opts.locale === 'zh' ? 'zh-Hans' : 'en',
-      isPartOf: { '@id': `${SITE_URL}/#website` },
+      isPartOf: { '@id': SITE_ID },
+      about: { '@id': ORG_ID },
+      breadcrumb: { '@id': `${absoluteUrl(opts.url)}#breadcrumb` },
     },
   ];
 
@@ -293,7 +310,7 @@ export function subpageGraph(opts: {
       name: opts.service.name,
       serviceType: opts.service.serviceType,
       description: opts.service.description,
-      provider: { '@id': `${SITE_URL}/#person` },
+      provider: { '@id': ORG_ID },
       url: absoluteUrl(opts.url),
       areaServed: 'Worldwide',
       ...(opts.service.audience
@@ -311,8 +328,8 @@ export function subpageGraph(opts: {
       datePublished: opts.article.datePublished,
       dateModified: opts.article.dateModified ?? opts.article.datePublished,
       inLanguage: opts.locale === 'zh' ? 'zh-Hans' : 'en',
-      author: { '@id': `${SITE_URL}/#person` },
-      publisher: { '@id': `${SITE_URL}/#person` },
+      author: { '@id': PERSON_ID },
+      publisher: { '@id': ORG_ID },
       mainEntityOfPage: { '@id': `${absoluteUrl(opts.url)}#webpage` },
       ...(opts.article.keywords?.length ? { keywords: opts.article.keywords.join(', ') } : {}),
     });
@@ -333,6 +350,7 @@ export function subpageGraph(opts: {
   if (opts.itemList?.length) {
     graph.push({
       '@type': 'ItemList',
+      '@id': `${absoluteUrl(opts.url)}#itemlist`,
       itemListElement: opts.itemList.map((item, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
