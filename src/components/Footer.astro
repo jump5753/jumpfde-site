@@ -1,0 +1,27 @@
+---
+import { CONTACT, localePath, neutralPath, type Locale } from '../lib/site';
+import { t } from '../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const ui = t(locale);
+const zh = locale === 'zh';
+const path = neutralPath(Astro.url.pathname);
+const otherLocale = zh ? 'en' : 'zh';
+const otherHref = localePath(otherLocale, path);
+---
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="footer-copy">{ui.footer.rights} · jumpfde.dev</span>
+    </div>
+    <nav class="footer-links" aria-label={zh ? '页脚导航' : 'Footer'}>
+      <a href={localePath(locale, '/workflows/')}>{zh ? '工作流目录' : 'Workflows'}</a>
+      <a href={CONTACT.mailto}>{CONTACT.email}</a>
+      <a href={CONTACT.github} rel="me noopener" target="_blank">GitHub</a>
+      <a href={CONTACT.x} rel="me noopener" target="_blank">X</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/sitemap-index.xml">Sitemap</a>
+      <a href={otherHref} hreflang={zh ? 'en' : 'zh-Hans'}>{zh ? 'English' : '中文'}</a>
+    </nav>
+  </div>
+</footer>

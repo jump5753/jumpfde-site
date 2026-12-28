@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkflowRow from './WorkflowRow.astro';
+import ContactCta from './ContactCta.astro';
+import { catalogGraph } from '../lib/jsonld';
+import { localePath, CATEGORY_LABELS, REVIEW_MODE_LABELS, type Locale } from '../lib/site';
+import { t } from '../lib/i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const ui = t(locale);
+const zh = locale === 'zh';
+const workflows = (await getCollection('workflows', (e) => e.data.locale === locale)).sort((a, b) => a.data.order - b.data.order);
+const cats = [...new Set(workflows.map((w) => w.data.category))];
+const modes = ['every', 'sample', 'exception'].filter((m) => workflows.some((w) => w.data.humanReviewMode === m));
+const jsonLd = catalogGraph(locale, workflows.map((w) => w.data));
+const all = zh ? '全部' : 'All';
+---
+<BaseLayout locale={locale} title={ui.meta.catalogTitle} description={ui.meta.catalogDesc} jsonLd={jsonLd}>
+  <section class="subpage-hero">
+    <div class="container">
+      <div class="subpage-card">
+        <nav class="breadcrumb" aria-label={zh ? '面包屑' : 'Breadcrumb'}>
+          <a href={localePath(locale, '/')}>{zh ? '首页' : 'Home'}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{zh ? '工作流目录' : 'Workflow catalog'}</span>
+        </nav>
+        <div class="subpage-head-grid">
+          <div>
+            <h1>{ui.catalog.pageTitle}</h1>
+            <p class="subpage-lead">
+              {zh
+                ? '按业务域与人工介入方式浏览可复用工作流蓝图。每条均明确输入来源、草稿写入、人工复核节点和试点验收口径。'
+                : 'Browse reusable workflow blueprints by business area and human review mode. Every entry specifies inputs, draft writes, review gates, and pilot criteria.'}
+            </p>
+          </div>
+          <div class="count-pill">
+            <b>{String(workflows.length).padStart(2, '0')}</b>
+            <span>{zh ? '当前条目' : 'Blueprints'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-wrap">
+    <div class="container filter-inner">
+      <div class="filter-group" role="group" aria-label={zh ? '按业务域筛选' : 'Filter by business area'}>
+        <span class="filter-label">{zh ? '业务域' : 'Area'}</span>
+        <button class="fchip" type="button" data-cat="all" aria-pressed="true">{all} <span class="mono">{workflows.length}</span></button>
+        {cats.map((c) => (
+          <button class="fchip" type="button" data-cat={c} aria-pressed="false">
+            {CATEGORY_LABELS[locale][c]} <span class="mono">{workflows.filter((w) => w.data.category === c).length}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="filter-group" role="group" aria-label={zh ? '按人工介入方式筛选' : 'Filter by human review mode'}>
+        <span class="filter-label">{zh ? '人工介入' : 'Review'}</span>
+        <button class="fchip" type="button" data-mode="all" aria-pressed="true">{all}</button>
+        {modes.map((m) => (
+          <button class="fchip" type="button" data-mode={m} aria-pressed="false">{REVIEW_MODE_LABELS[locale][m]}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <section class="section-block" style="padding-top: 8px;">
+    <div class="container">
+      <div class="catalog-list" id="catalog-list">
+        {workflows.map((w, i) => <WorkflowRow locale={locale} index={i + 1} data={w.data} showTags />)}
+      </div>
+      <div class="catalog-empty" id="catalog-empty" hidden>
+        <p>{zh ? '当前筛选条件下没有匹配的工作流。' : 'No workflows match these filters.'}</p>
+        <button class="fchip" type="button" id="catalog-clear">{zh ? '清除筛选' : 'Clear filters'}</button>
+      </div>
+    </div>
+  </section>
+
+  <ContactCta locale={locale} compact />
+</BaseLayout>
+
+<script>
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('#catalog-list .wf-row'));
+  const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.fchip[data-cat]'));
+  const modeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.fchip[data-mode]'));
+  const empty = document.getElementById('catalog-empty');
+  let cat = 'all';
+  let mode = 'all';
+
+  function apply(push = true) {
+    let shown = 0;
+    rows.forEach((r) => {
+      const on = (cat === 'all' || r.dataset.category === cat) && (mode === 'all' || r.dataset.review === mode);
+      r.hidden = !on;
+      if (on) shown++;
+    });
+    catBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    if (empty) empty.hidden = shown > 0;
+    if (push) {
+      const url = new URL(location.href);
+      if (cat === 'all') url.searchParams.delete('category'); else url.searchParams.set('category', cat);
+      if (mode === 'all') url.searchParams.delete('review'); else url.searchParams.set('review', mode);
+      history.replaceState(null, '', url);
+    }
+  }
+  catBtns.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.cat || 'all'; apply(); }));
+  modeBtns.forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode || 'all'; apply(); }));
+  document.getElementById('catalog-clear')?.addEventListener('click', () => { cat = 'all'; mode = 'all'; apply(); });
+
+  const params = new URL(location.href).searchParams;
+  const c0 = params.get('category');
+  const m0 = params.get('review');
+  if (c0 && catBtns.some((b) => b.dataset.cat === c0)) cat = c0;
+  if (m0 && modeBtns.some((b) => b.dataset.mode === m0)) mode = m0;
+  if (cat !== 'all' || mode !== 'all') apply(false);
+</script>

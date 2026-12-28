@@ -1,0 +1,29 @@
+/* JumpFDE design tokens. Swap values here to apply the final UI design. */
+:root {
+  --bg: #faf9f6;
+  --bg-alt: #f3f1eb;
+  --surface: #fffefb;
+  --ink: #141619;
+  --ink-soft: #2c3036;
+  --muted: #5b5f5a;
+  --accent: #0f5c4d;
+  --accent-strong: #0a4439;
+  --accent-soft: #e3efe9;
+  --accent-ink: #fbfaf6;
+  --warn: #8a5a12;
+  --warn-soft: #f6ecd9;
+  --border: rgba(20, 22, 25, 0.12);
+  --border-strong: rgba(20, 22, 25, 0.28);
+  --shadow: 0 1px 0 rgba(20, 22, 25, 0.04), 0 12px 32px -20px rgba(20, 22, 25, 0.25);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --container: 1160px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --section-y: clamp(4rem, 8vw, 7rem);
+  --nav-h: 64px;
+}

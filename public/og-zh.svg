@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#FAF9F6"/>
+<rect x="40" y="40" width="1120" height="550" fill="none" stroke="#141619" stroke-opacity="0.14"/>
+<rect x="88" y="84" width="52" height="52" rx="12" fill="#0F5C4D"/>
+<text x="114" y="118" font-family="Menlo, monospace" font-size="20" fill="#FAF9F6" text-anchor="middle">JF</text>
+<text x="156" y="119" font-family="Helvetica Neue, PingFang SC, sans-serif" font-size="30" font-weight="600" fill="#141619">JumpFDE</text>
+<text x="1112" y="118" font-family="Menlo, monospace" font-size="18" fill="#5B5F5A" text-anchor="end">jumpfde.dev</text>
+<text x="88" y="270" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="64" font-weight="600" fill="#141619">让团队看得懂、跑得动、</text>
+<text x="88" y="356" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="64" font-weight="600" fill="#141619">接得住的 AI 工作流。</text>
+<text x="88" y="420" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" fill="#5B5F5A">独立 FDE · 面向外贸、跨境电商与运营团队的 AI 工作流自动化与定制交付</text>
+<line x1="88" y1="480" x2="1112" y2="480" stroke="#141619" stroke-opacity="0.2"/>
+<circle cx="96" cy="524" r="8" fill="#FAF9F6" stroke="#0F5C4D" stroke-width="2.5"/><line x1="112" y1="524" x2="334" y2="524" stroke="#141619" stroke-opacity="0.3"/><text x="88" y="562" font-family="Menlo, monospace" font-size="17" fill="#0F5C4D">01 / TRIGGER</text>
+<circle cx="358" cy="524" r="8" fill="#FAF9F6" stroke="#0F5C4D" stroke-width="2.5"/><line x1="374" y1="524" x2="596" y2="524" stroke="#141619" stroke-opacity="0.3"/><text x="350" y="562" font-family="Menlo, monospace" font-size="17" fill="#0F5C4D">02 / ENRICH</text>
+<circle cx="620" cy="524" r="8" fill="#FAF9F6" stroke="#0F5C4D" stroke-width="2.5"/><line x1="636" y1="524" x2="858" y2="524" stroke="#141619" stroke-opacity="0.3"/><text x="612" y="562" font-family="Menlo, monospace" font-size="17" fill="#0F5C4D">03 / SYNC</text>
+<circle cx="882" cy="524" r="8" fill="#8A5A12" stroke="#8A5A12" stroke-width="2.5"/><text x="874" y="562" font-family="Menlo, monospace" font-size="17" fill="#8A5A12">04 / REVIEW</text>
+</svg>

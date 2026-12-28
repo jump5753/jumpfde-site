@@ -1,0 +1,198 @@
+---
+import { render, getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactCta from './ContactCta.astro';
+import { workflowGraph } from '../lib/jsonld';
+import { CONTACT, localePath, CATEGORY_LABELS, STATUS_LABELS, REVIEW_MODE_LABELS, type Locale } from '../lib/site';
+import { t } from '../lib/i18n';
+
+interface Props { locale: Locale; entry: CollectionEntry<'workflows'> }
+const { locale, entry } = Astro.props;
+const d = entry.data;
+const ui = t(locale);
+const zh = locale === 'zh';
+const { Content } = await render(entry);
+const jsonLd = workflowGraph(locale, d);
+const title = `${d.title} | JumpFDE`;
+const all = (await getCollection('workflows', (e) => e.data.locale === locale)).sort((a, b) => a.data.order - b.data.order);
+const idx = all.findIndex((w) => w.data.slug === d.slug);
+const wfId = `WF-${String(idx + 1).padStart(2, '0')}`;
+const related = all.filter((w) => w.data.slug !== d.slug);
+const idOf = (slug: string) => `WF-${String(all.findIndex((w) => w.data.slug === slug) + 1).padStart(2, '0')}`;
+const nodeK = zh ? ['01 触发', '02 AI 理解与匹配', '03 系统草稿写入', '04 人工复核 / 异常队列'] : ['01 Trigger', '02 AI Parse & Match', '03 Draft Write', '04 Human Review / Queue'];
+const nodes = d.flowNodes ?? [];
+const join = (a: string[]) => a.slice(0, 3).join(zh ? '、' : ', ');
+const reviewMode = d.humanReviewMode ? REVIEW_MODE_LABELS[locale][d.humanReviewMode] : '';
+---
+<BaseLayout locale={locale} title={title} description={d.summary} jsonLd={jsonLd} type="article">
+  <section class="subpage-hero">
+    <div class="container">
+      <div class="subpage-card">
+        <nav class="breadcrumb" aria-label={zh ? '面包屑' : 'Breadcrumb'}>
+          <a href={localePath(locale, '/workflows/')}>{zh ? '工作流目录' : 'Workflows'}</a>
+          <span aria-hidden="true">/</span>
+          <a href={`${localePath(locale, '/workflows/')}?category=${d.category}`}>{CATEGORY_LABELS[locale][d.category]}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{wfId}</span>
+        </nav>
+
+        <div class="detail-tags">
+          <span class="wf-id-pill">{wfId}</span>
+          <span class="tag-pill">{STATUS_LABELS[locale][d.status]}</span>
+          {reviewMode && <span class="tag-pill is-review">{reviewMode}</span>}
+        </div>
+
+        <h1>{d.title}</h1>
+        <p class="subpage-lead">{d.summary}</p>
+
+        <dl class="meta-strip">
+          <div class="meta-cell">
+            <dt>{zh ? '适用团队' : 'Target team'}</dt>
+            <dd>{d.targetTeam ?? (zh ? '一线业务与运营团队' : 'Frontline business & ops')}</dd>
+          </div>
+          <div class="meta-cell">
+            <dt>{zh ? '试点周期' : 'Pilot window'}</dt>
+            <dd>{d.pilotDuration ?? (zh ? '摸排后与团队约定' : 'Agreed after discovery')}</dd>
+          </div>
+          <div class="meta-cell">
+            <dt>{zh ? '人工介入方式' : 'Human review'}</dt>
+            <dd>{reviewMode || (zh ? '关键动作人工确认' : 'Human approval on key actions')}</dd>
+          </div>
+          <div class="meta-cell">
+            <dt>{zh ? '常见集成' : 'Integrations'}</dt>
+            <dd>{join(d.integrations)}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" style="padding-top: 4px;">
+    <div class="container detail-body-grid">
+      <div class="detail-main">
+        {(d.todayFlow || d.pilotFlow) && (
+          <section class="dsec-card" aria-labelledby="tvp-h">
+            <h2 id="tvp-h">{zh ? '原流程与 AI 试点对照' : 'Today vs. AI Pilot'}</h2>
+            <div class="tvp-grid">
+              {d.todayFlow && (
+                <div class="tvp-box">
+                  <h3>{zh ? '原流程 · Today' : 'Today'}</h3>
+                  <ul>{d.todayFlow.map((x) => <li>{x}</li>)}</ul>
+                </div>
+              )}
+              {d.pilotFlow && (
+                <div class="tvp-box is-pilot">
+                  <h3>{zh ? 'AI 试点 · Pilot' : 'AI Pilot'}</h3>
+                  <ul>{d.pilotFlow.map((x) => <li>{x}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {nodes.length > 0 && (
+          <section class="dsec-card" aria-labelledby="flow-h">
+            <h2 id="flow-h">{zh ? '四节点数据流与人工边界' : 'Four-Stage Data Flow & Boundaries'}</h2>
+            <div class="flow-steps-grid">
+              {nodes.map((n, i) => (
+                <div class:list={['flow-step-card', `is-step-${i + 1}`]}>
+                  <div class="flow-step-k">{nodeK[i] ?? `0${i + 1}`}</div>
+                  <strong>{n.title}</strong>
+                  <p>{n.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {d.exceptions && d.exceptions.length > 0 && (
+          <section class="dsec-card" aria-labelledby="exc-h">
+            <h2 id="exc-h">{zh ? '异常兜底清单' : 'Exception Fallback Checklist'}</h2>
+            <ul class="exc-list">
+              {d.exceptions.map((ex, i) => (
+                <li class="exc-row">
+                  <span class="mono">E{i + 1}</span>
+                  <div>
+                    <strong>{ex.reason}</strong>
+                    <p>{ex.fallback}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section class="dsec-card" aria-labelledby="io-h">
+          <h2 id="io-h">{zh ? '输入、输出与人工复核节点' : 'Inputs, Outputs & Review Points'}</h2>
+          <div class="tvp-grid">
+            <div class="tvp-box">
+              <h3>{ui.detail.inputs}</h3>
+              <ul>{d.inputs.map((x) => <li>{x}</li>)}</ul>
+            </div>
+            <div class="tvp-box is-pilot">
+              <h3>{ui.detail.outputs}</h3>
+              <ul>{d.outputs.map((x) => <li>{x}</li>)}</ul>
+            </div>
+          </div>
+          <ul class="exc-list" style="margin-top:16px">
+            {d.humanReviewPoints.map((x, i) => (
+              <li class="exc-row">
+                <span class="mono">R{i + 1}</span>
+                <div><p>{x}</p></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="dsec-card" aria-labelledby="metrics-h">
+          <h2 id="metrics-h">{ui.detail.metrics}</h2>
+          <ul class="exc-list">
+            {d.acceptanceMetrics.map((m, i) => (
+              <li class="exc-row">
+                <span class="mono">M{i + 1}</span>
+                <div><p>{m}</p></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="dsec-card" aria-labelledby="how-h">
+          <h2 id="how-h">{ui.detail.overview}</h2>
+          <article class="prose"><Content /></article>
+        </section>
+      </div>
+
+      <aside class="detail-aside">
+        <div class="pilot-card">
+          <span class="wf-id-pill">{wfId} · {zh ? '试点预约' : 'Pilot'}</span>
+          <h2>{ui.detail.ctaTitle}</h2>
+          <p>{ui.detail.ctaLead}</p>
+          <a class="pill-btn pill-btn-dark" href={`${CONTACT.mailto}?subject=${encodeURIComponent(d.title)}`}>
+            <span>{zh ? '邮件预约试点' : 'Email to book a pilot'}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <div class="pilot-alt">
+            <a href={CONTACT.github} rel="me noopener" target="_blank"><span>GitHub · jump5753</span><span aria-hidden="true">↗</span></a>
+            <a href={CONTACT.x} rel="me noopener" target="_blank"><span>X · @zhangjun5753</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        {related.length > 0 && (
+          <div class="related-card">
+            <h2>{zh ? '相关工作流' : 'Related workflows'}</h2>
+            {related.map((w) => (
+              <a class="related-link" href={localePath(locale, `/workflows/${w.data.slug}/`)}>
+                <span class="mono">{idOf(w.data.slug)}</span>
+                <span>{w.data.title}</span>
+              </a>
+            ))}
+          </div>
+        )}
+
+        <a class="aside-back" href={localePath(locale, '/workflows/')}>← {ui.detail.back}</a>
+      </aside>
+    </div>
+  </section>
+
+  <ContactCta locale={locale} compact />
+</BaseLayout>

@@ -1,0 +1,47 @@
+---
+import { CONTACT, type Locale } from '../lib/site';
+interface Props { locale: Locale; compact?: boolean }
+const { locale, compact = false } = Astro.props;
+const zh = locale === 'zh';
+---
+<section class:list={['section-block contact-section', compact && 'is-compact']} id="contact" aria-labelledby="ct-title">
+  <div class="container">
+    <div class="cta-showcase">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-grid">
+        <div class="cta-copy">
+          <span class="eyebrow-pill eyebrow-dark">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            {zh ? '开始一条试点' : 'Start a pilot'}
+          </span>
+          <h2 id="ct-title">
+            {zh ? '先挑一条最耗时的流程，聊聊怎么落地。' : 'Pick one time-consuming workflow and map the pilot together.'}
+          </h2>
+          <p>
+            {zh
+              ? '发一封邮件说明现在的流程、用到的系统和每周大概的单量。我会直接回复需要补充的信息，以及是否适合先做一条试点。'
+              : 'Send a short email with your current process, the systems involved, and rough weekly volume. I will reply directly with what else is needed and whether a pilot fits.'}
+          </p>
+        </div>
+
+        <div class="cta-links">
+          <a class="cta-link-card" href={CONTACT.mailto}>
+            <span class="cta-link-meta">{zh ? '邮箱直连' : 'Direct Email'}</span>
+            <strong>{CONTACT.email}</strong>
+            <span class="cta-link-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="cta-link-card" href={CONTACT.github} rel="me noopener" target="_blank">
+            <span class="cta-link-meta">GitHub</span>
+            <strong>github.com/jump5753</strong>
+            <span class="cta-link-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="cta-link-card" href={CONTACT.x} rel="me noopener" target="_blank">
+            <span class="cta-link-meta">X</span>
+            <strong>@zhangjun5753</strong>
+            <span class="cta-link-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

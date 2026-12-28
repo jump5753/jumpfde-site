@@ -1,0 +1,24 @@
+---
+import { localePath, CATEGORY_LABELS, STATUS_LABELS, type Locale } from '../lib/site';
+import { t } from '../lib/i18n';
+interface Props {
+  locale: Locale;
+  index: number;
+  data: { slug: string; title: string; summary: string; category: string; status: string };
+}
+const { locale, index, data } = Astro.props;
+const ui = t(locale);
+const href = localePath(locale, `/workflows/${data.slug}/`);
+---
+<a class="wf-card" href={href} data-category={data.category}>
+  <div class="top">
+    <span class="mono" style="color:var(--muted)">{String(index).padStart(2, '0')} · {CATEGORY_LABELS[locale][data.category]}</span>
+    <span class="badge">{STATUS_LABELS[locale][data.status]}</span>
+  </div>
+  <h3>{data.title}</h3>
+  <p>{data.summary}</p>
+  <div class="meta">
+    <span>{data.slug}</span>
+    <span class="go">{ui.catalog.view} →</span>
+  </div>
+</a>

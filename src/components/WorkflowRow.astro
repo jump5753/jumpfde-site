@@ -1,0 +1,42 @@
+---
+import { localePath, CATEGORY_LABELS, STATUS_LABELS, REVIEW_MODE_LABELS, type Locale } from '../lib/site';
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  locale: Locale;
+  index: number;
+  data: CollectionEntry<'workflows'>['data'];
+  showTags?: boolean;
+}
+const { locale, index, data: d, showTags = false } = Astro.props;
+const zh = locale === 'zh';
+const href = localePath(locale, `/workflows/${d.slug}/`);
+const k = zh ? ['输入来源', '系统写入', '人工复核', '试点周期'] : ['Input source', 'System write', 'Human review', 'Pilot cycle'];
+const join = (a: string[]) => a.slice(0, 2).join(zh ? '、' : ', ');
+const cells = [
+  d.specInput ?? join(d.inputs),
+  d.specWrite ?? join(d.outputs),
+  d.specReview ?? join(d.humanReviewPoints),
+  d.pilotDuration ?? (zh ? '摸排后与团队约定' : 'Agreed with the team after discovery'),
+];
+---
+<a class="wf-row" href={href} data-category={d.category} data-review={d.humanReviewMode ?? ''}>
+  <div class="wf-main">
+    <div class="wf-row-top">
+      <span class="wf-id-pill">WF-{String(index).padStart(2, '0')}</span>
+      <span class="tag-pill">{STATUS_LABELS[locale][d.status]}</span>
+      {showTags && <span class="tag-pill">{CATEGORY_LABELS[locale][d.category]}</span>}
+      {showTags && d.humanReviewMode && <span class="tag-pill is-review">{REVIEW_MODE_LABELS[locale][d.humanReviewMode]}</span>}
+    </div>
+    <h3>{d.title}</h3>
+    <p>{d.summary}</p>
+  </div>
+  <dl class="wf-spec">
+    {cells.map((v, i) => (
+      <div class="wf-spec-cell">
+        <dt>{k[i]}</dt>
+        <dd class={i === 2 ? 'is-rev' : undefined}>{v}</dd>
+      </div>
+    ))}
+  </dl>
+  <span class="wf-go" aria-hidden="true">→</span>
+</a>
