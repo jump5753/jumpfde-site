@@ -16,19 +16,18 @@ const isActive = (targetPath: string) => {
 };
 ---
 <header class="site-header" id="site-header">
-  <div class="header-shell">
   <div class="container header-inner">
     <a class="brand" href={home} aria-label={zh ? 'JumpFDE 首页' : 'JumpFDE Home'}>
       <svg class="brand-mark" viewBox="0 0 64 64" width="24" height="24" fill="none" aria-hidden="true">
-        <path class="brand-ink" d="M41 16 49 8H50V40L38 52H20L12 44V31L20 35V41L23 44H35L41 38Z" fill="#0F172A"/>
-        <path class="brand-ink" d="M28 18 36 10V35L31 40H26V32L28 30Z" fill="#0F172A"/>
-        <path class="brand-node" d="M57 24 63 30 57 36 51 30Z" fill="#2563EB"/>
+        <path d="M41 16 49 8H50V40L38 52H20L12 44V31L20 35V41L23 44H35L41 38Z" fill="#0F172A"/>
+        <path d="M28 18 36 10V35L31 40H26V32L28 30Z" fill="#0F172A"/>
+        <path d="M57 24 63 30 57 36 51 30Z" fill="#2563EB"/>
       </svg>
       <span class="brand-text">JumpFDE</span>
     </a>
 
     <nav class="nav-links" id="site-nav" aria-label={zh ? '主导航' : 'Main navigation'}>
-      <div class="nav-dropdown" data-dropdown="services" data-open="false" data-nav-key="services">
+      <div class="nav-dropdown" data-dropdown="services" data-open="false">
         <button
           type="button"
           class="nav-dropdown-trigger"
@@ -36,7 +35,6 @@ const isActive = (targetPath: string) => {
           aria-controls="mega-services"
           aria-haspopup="true"
         >
-          <span class="nav-idx" aria-hidden="true">01</span>
           <span>{nav.services.trigger}</span>
           <svg class="nav-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
             <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -89,17 +87,17 @@ const isActive = (targetPath: string) => {
         </div>
       </div>
 
-      <a class="nav-item-link" data-nav-key="capabilities" href={nav.capabilities.href} aria-current={isActive('/capabilities/') ? 'page' : undefined}>
-        <span class="nav-idx" aria-hidden="true">02</span><span>{nav.capabilities.label}</span>
+      <a class="nav-item-link" href={nav.capabilities.href} aria-current={isActive('/capabilities/') ? 'page' : undefined}>
+        {nav.capabilities.label}
       </a>
-      <a class="nav-item-link" data-nav-key="cases" href={nav.cases.href} aria-current={isActive('/cases/') ? 'page' : undefined}>
-        <span class="nav-idx" aria-hidden="true">03</span><span>{nav.cases.label}</span>
+      <a class="nav-item-link" href={nav.cases.href} aria-current={isActive('/cases/') ? 'page' : undefined}>
+        {nav.cases.label}
       </a>
-      <a class="nav-item-link" data-nav-key="insights" href={nav.insights.href} aria-current={isActive('/insights/') ? 'page' : undefined}>
-        <span class="nav-idx" aria-hidden="true">04</span><span>{nav.insights.label}</span>
+      <a class="nav-item-link" href={nav.insights.href} aria-current={isActive('/insights/') ? 'page' : undefined}>
+        {nav.insights.label}
       </a>
 
-      <div class="nav-dropdown" data-dropdown="impact" data-open="false" data-nav-key="impact">
+      <div class="nav-dropdown" data-dropdown="impact" data-open="false">
         <button
           type="button"
           class="nav-dropdown-trigger"
@@ -107,7 +105,6 @@ const isActive = (targetPath: string) => {
           aria-controls="drop-impact"
           aria-haspopup="true"
         >
-          <span class="nav-idx" aria-hidden="true">05</span>
           <span>{nav.impact.trigger}</span>
           <svg class="nav-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
             <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -124,11 +121,11 @@ const isActive = (targetPath: string) => {
         </div>
       </div>
 
-      <a class="nav-item-link" data-nav-key="resources" href={nav.resources.href} aria-current={isActive('/resources/') ? 'page' : undefined}>
-        <span class="nav-idx" aria-hidden="true">06</span><span>{nav.resources.label}</span>
+      <a class="nav-item-link" href={nav.resources.href} aria-current={isActive('/resources/') ? 'page' : undefined}>
+        {nav.resources.label}
       </a>
-      <a class="nav-item-link" data-nav-key="compare" href={nav.compare.href} aria-current={isActive('/compare/') ? 'page' : undefined}>
-        <span class="nav-idx" aria-hidden="true">07</span><span>{nav.compare.label}</span>
+      <a class="nav-item-link" href={nav.compare.href} aria-current={isActive('/compare/') ? 'page' : undefined}>
+        {nav.compare.label}
       </a>
     </nav>
 
@@ -137,15 +134,10 @@ const isActive = (targetPath: string) => {
         <a href={enHref} hreflang="en" lang="en" aria-current={locale === 'en' ? 'true' : undefined}>EN</a>
         <a href={zhHref} hreflang="zh-Hans" lang="zh-Hans" aria-current={locale === 'zh' ? 'true' : undefined}>中文</a>
       </div>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label={zh ? '切换深色 / 浅色主题' : 'Toggle dark / light theme'} title={zh ? '切换主题' : 'Toggle theme'}>
-        <svg class="theme-icon theme-icon-sun" viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.4" stroke="currentColor" stroke-width="1.4"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        <svg class="theme-icon theme-icon-moon" viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="M16.5 12.3A6.8 6.8 0 0 1 7.7 3.5a6.8 6.8 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-      </button>
       <a class="pill-btn pill-btn-dark header-cta" href={nav.ctaHref}>
         <span>{nav.ctaLabel}</span>
         <span aria-hidden="true">↗</span>
       </a>
-      <a class="header-mobile-cta" href={nav.ctaHref}>{nav.ctaLabel}</a>
       <button
         class="menu-toggle"
         type="button"
@@ -158,7 +150,6 @@ const isActive = (targetPath: string) => {
         </svg>
       </button>
     </div>
-  </div>
   </div>
 </header>
 
@@ -252,7 +243,7 @@ const isActive = (targetPath: string) => {
       hoverTimer = window.setTimeout(() => {
         dd.dataset.open = 'false';
         trigger?.setAttribute('aria-expanded', 'false');
-      }, 320);
+      }, 140);
     });
   }
 
@@ -263,45 +254,8 @@ const isActive = (targetPath: string) => {
     }
   });
 
-  // Keyboard: ArrowDown opens a menu and moves into it, arrows move between items, Esc closes.
-  for (const dd of dropdowns) {
-    const trigger = dd.querySelector<HTMLButtonElement>('.nav-dropdown-trigger');
-    const items = () => Array.from(dd.querySelectorAll<HTMLAnchorElement>('.mega-panel a, .impact-panel a'));
-    trigger?.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        closeAllDropdowns(dd);
-        dd.dataset.open = 'true';
-        trigger.setAttribute('aria-expanded', 'true');
-        const list = items();
-        (e.key === 'ArrowDown' ? list[0] : list[list.length - 1])?.focus();
-      }
-    });
-    dd.addEventListener('keydown', (e) => {
-      const list = items();
-      const i = list.indexOf(document.activeElement as HTMLAnchorElement);
-      if (i < 0) return;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); list[(i + 1) % list.length]?.focus(); }
-      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); list[(i - 1 + list.length) % list.length]?.focus(); }
-    });
-    dd.addEventListener('focusout', (e) => {
-      const next = e.relatedTarget as Node | null;
-      if (next && dd.contains(next)) return;
-      window.setTimeout(() => {
-        if (!dd.contains(document.activeElement)) {
-          dd.dataset.open = 'false';
-          trigger?.setAttribute('aria-expanded', 'false');
-        }
-      }, 0);
-    });
-  }
-
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      const open = dropdowns.find((dd) => dd.dataset.open === 'true');
-      if (open && open.contains(document.activeElement) && document.activeElement !== open.querySelector('.nav-dropdown-trigger')) {
-        open.querySelector<HTMLButtonElement>('.nav-dropdown-trigger')?.focus();
-      }
       closeAllDropdowns();
       if (drawer?.dataset.open === 'true') {
         drawer.dataset.open = 'false';

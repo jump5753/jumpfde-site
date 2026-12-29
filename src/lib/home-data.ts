@@ -7,23 +7,21 @@ export function getHomeData(locale: Locale) {
   const guideItems = zh
     ? [
         { id: 'workflows', num: '01', label: '核心工作流' },
-        { id: 'benchmarks', num: '02', label: '样例与试算' },
-        { id: 'services', num: '03', label: '服务与边界' },
-        { id: 'domains', num: '04', label: '10 大业务域' },
-        { id: 'workbenches', num: '05', label: '工作台演示' },
-        { id: 'chain-about', num: '06', label: '业务与关于' },
-        { id: 'delivery', num: '07', label: '交付与验收' },
-        { id: 'engagement', num: '08', label: '合作与问答' },
+        { id: 'benchmarks', num: '02', label: '场景样例与试算' },
+        { id: 'services', num: '03', label: '更多服务与边界' },
+        { id: 'workbenches', num: '04', label: '企业工作台演示' },
+        { id: 'chain-about', num: '05', label: '业务链路与关于' },
+        { id: 'delivery', num: '06', label: '交付与验收标准' },
+        { id: 'engagement', num: '07', label: '合作方式与问答' },
       ]
     : [
-        { id: 'workflows', num: '01', label: 'Workflows' },
-        { id: 'benchmarks', num: '02', label: 'Benchmarks' },
-        { id: 'services', num: '03', label: 'Services' },
-        { id: 'domains', num: '04', label: '10 Domains' },
-        { id: 'workbenches', num: '05', label: 'Workbench' },
-        { id: 'chain-about', num: '06', label: 'About' },
-        { id: 'delivery', num: '07', label: 'Delivery' },
-        { id: 'engagement', num: '08', label: 'FAQ' },
+        { id: 'workflows', num: '01', label: 'Core Workflows' },
+        { id: 'benchmarks', num: '02', label: 'Benchmarks & ROI' },
+        { id: 'services', num: '03', label: 'Services & Handoff' },
+        { id: 'workbenches', num: '04', label: 'Workbenches' },
+        { id: 'chain-about', num: '05', label: 'Chain & About' },
+        { id: 'delivery', num: '06', label: 'Delivery & QA' },
+        { id: 'engagement', num: '07', label: 'Engagement & FAQ' },
       ];
 
   const L = zh
