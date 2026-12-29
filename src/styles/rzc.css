@@ -719,20 +719,29 @@ h1, h2, h3 { letter-spacing: -0.03em; }
     user-select: none;
   }
 }
-/* 1280–1519: the centered 1120px column leaves < 160px side margins, so narrow the
-   homepage column to 1080px and anchor it to the right to free a clear left gutter. */
-@media (min-width: 1280px) and (max-width: 1439px) {
+/* >= 1280: narrow the centered homepage column to 1020px so the left margin
+   (>= 210px at 1440) leaves airy whitespace beside the rail. */
+@media (min-width: 1280px) {
+  .page-guide { left: 24px; width: 124px; }
+  .home-main .hero-panel { max-width: 1020px !important; }
+  .home-main .section-block > .container,
+  .home-main .contact-section > .container,
+  body:has(.page-guide) .site-footer > .container {
+    max-width: 1020px;
+  }
+}
+/* 1280–1351: a centered 1020px column leaves too little on the left, so shift it right
+   just enough that its left edge sits at 166px, keeping >= 44px between rail text and content. */
+@media (min-width: 1280px) and (max-width: 1351px) {
   .home-main .hero-panel {
-    max-width: 1080px !important;
     margin-left: auto !important;
-    margin-right: clamp(24px, calc((100% - 1272px) / 2), 200px) !important;
+    margin-right: calc(100% - 1186px) !important;
   }
   .home-main .section-block > .container,
   .home-main .contact-section > .container,
   body:has(.page-guide) .site-footer > .container {
-    max-width: 1128px; /* 1080 + 2×24 padding */
     margin-left: auto;
-    margin-right: clamp(0px, calc((100% - 1320px) / 2), 176px);
+    margin-right: calc(100% - 1186px);
   }
 }
 .page-guide .pg-head,
