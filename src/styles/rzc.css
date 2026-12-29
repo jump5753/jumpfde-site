@@ -698,12 +698,132 @@ h1, h2, h3 { letter-spacing: -0.03em; }
 .kw-links.is-visible .kw-dot { opacity: 1; }
 @media (max-width: 960px), (hover: none) { .kw-links { display: none; } }
 
-/* page guide: keep links but restyle quietly */
-/* The sticky page guide is superseded by the slim reading-progress rail. */
+/* ---------- Left editorial hairline rail (homepage section index) ---------- */
 .page-guide { display: none !important; }
 @media (min-width: 1280px) {
   .home-layout { display: block !important; }
   .home-main .hero-wrap { padding: 0 !important; }
+  .page-guide {
+    display: block !important;
+    position: fixed;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 132px;
+    z-index: 40;
+    margin: 0;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    user-select: none;
+  }
+}
+/* 1280–1519: the centered 1120px column leaves < 160px side margins, so narrow the
+   homepage column to 1080px and anchor it to the right to free a clear left gutter. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .home-main .hero-panel {
+    max-width: 1080px !important;
+    margin-left: auto !important;
+    margin-right: clamp(24px, calc((100% - 1272px) / 2), 200px) !important;
+  }
+  .home-main .section-block > .container,
+  .home-main .contact-section > .container,
+  body:has(.page-guide) .site-footer > .container {
+    max-width: 1128px; /* 1080 + 2×24 padding */
+    margin-left: auto;
+    margin-right: clamp(0px, calc((100% - 1320px) / 2), 176px);
+  }
+}
+.page-guide .pg-head,
+.page-guide .pg-track { display: none !important; }
+.page-guide .pg-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.page-guide .pg-list::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: rgba(28, 27, 24, 0.10);
+}
+:root[data-theme="dark"] .page-guide .pg-list::before { background: rgba(234, 230, 222, 0.12); }
+.page-guide .pg-rail-progress {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 1px;
+  height: calc(100% - 12px);
+  background: color-mix(in srgb, var(--rz-accent) 45%, transparent);
+  transform: scaleY(var(--pg-progress, 0));
+  transform-origin: top;
+  transition: transform 0.15s linear;
+}
+.page-guide .pg-item { margin: 0; }
+.page-guide .pg-item a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 0;
+  text-decoration: none;
+  color: var(--rz-ink);
+  opacity: 0.58;
+  font-size: 12px;
+  line-height: 1.35;
+  transition: opacity 0.22s ease, color 0.22s ease;
+}
+.page-guide .pg-item a::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  width: 2px;
+  height: 0;
+  margin-top: 0;
+  background: var(--rz-accent);
+  transform: translate(-0.5px, -50%);
+  transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.page-guide .pg-dot { display: none; }
+.page-guide .pg-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+.page-guide .pg-lbl {
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  letter-spacing: 0.005em;
+}
+.page-guide .pg-item a:hover,
+.page-guide .pg-item a:focus-visible {
+  opacity: 0.92;
+  outline: none;
+}
+.page-guide .pg-item a:hover .pg-lbl { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--rz-accent) 60%, transparent); }
+.page-guide .pg-item a.is-active {
+  opacity: 1;
+  color: var(--rz-ink);
+  font-weight: 550;
+}
+.page-guide .pg-item a.is-active .pg-num { color: var(--rz-accent); }
+.page-guide .pg-item a.is-active::before { height: 18px; }
+/* homepage: the left rail carries scroll progress on wide screens */
+@media (min-width: 1280px) {
+  body:has(.page-guide) .rzc-progress { display: none; }
 }
 
 /* ==========================================================================

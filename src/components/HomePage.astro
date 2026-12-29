@@ -82,6 +82,7 @@ const leadParts = splitLead(L.lead, kwSpecs);
         <div class="pg-fill" id="pg-fill"></div>
       </div>
       <ul class="pg-list">
+        <span class="pg-rail-progress" aria-hidden="true"></span>
         {guideItems.map((item, idx) => (
           <li class="pg-item">
             <a href={`#${item.id}`} data-pg-target={item.id} class={idx === 0 ? 'is-active' : undefined}>
@@ -1143,6 +1144,9 @@ const leadParts = splitLead(L.lead, kwSpecs);
     if (pgPct) pgPct.textContent = `${pct}%`;
     if (pgFill) pgFill.style.width = `${pct}%`;
 
+    const railList = document.querySelector<HTMLElement>('.page-guide .pg-list');
+    railList?.style.setProperty('--pg-progress', (pct / 100).toFixed(4));
+    if (railList?.dataset.spy === 'io') return;
     let activeId = pgTargets[0]?.id || '';
     const marker = window.scrollY + 220;
     for (const item of pgTargets) {

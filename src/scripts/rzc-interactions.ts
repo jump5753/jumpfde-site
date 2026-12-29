@@ -562,3 +562,48 @@ initSmoothScroll();
 initCursor();
 initContours();
 initPrefetch();
+
+/* ------------------------------------------- left rail scroll-spy (home) */
+function initRailSpy() {
+  const list = document.querySelector<HTMLElement>('.page-guide .pg-list');
+  if (!list) return;
+  const links = Array.from(list.querySelectorAll<HTMLAnchorElement>('[data-pg-target]'));
+  const sections = links
+    .map((a) => ({ a, el: document.getElementById(a.dataset.pgTarget || '') }))
+    .filter((x): x is { a: HTMLAnchorElement; el: HTMLElement } => !!x.el);
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+  list.dataset.spy = 'io';
+  const visible = new Map<string, number>();
+  const pick = () => {
+    let best: string | null = null;
+    let bestTop = Infinity;
+    for (const s of sections) {
+      if (!visible.has(s.el.id)) continue;
+      const top = Math.abs(s.el.getBoundingClientRect().top - window.innerHeight * 0.35);
+      if (top < bestTop) { bestTop = top; best = s.el.id; }
+    }
+    if (!best) {
+      // fall back to the last section whose top passed the marker line
+      const marker = window.innerHeight * 0.35;
+      for (const s of sections) if (s.el.getBoundingClientRect().top <= marker) best = s.el.id;
+    }
+    if (!best) best = sections[0].el.id;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) best = sections[sections.length - 1].el.id;
+    links.forEach((l) => {
+      const on = l.dataset.pgTarget === best;
+      l.classList.toggle('is-active', on);
+      if (on) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current');
+    });
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) visible.set((e.target as HTMLElement).id, e.intersectionRatio);
+      else visible.delete((e.target as HTMLElement).id);
+    }
+    pick();
+  }, { rootMargin: '-20% 0px -45% 0px', threshold: [0, 0.01, 0.25, 0.5] });
+  sections.forEach((s) => io.observe(s.el));
+  window.addEventListener('scroll', () => { if (!visible.size) pick(); }, { passive: true });
+  pick();
+}
+initRailSpy();
