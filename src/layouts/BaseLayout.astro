@@ -1,10 +1,12 @@
 ---
 import '../styles/global.css';
 import '../styles/subpages.css';
+import '../styles/rzc.css';
 import SeoHead from '../components/SeoHead.astro';
 import JsonLd from '../components/JsonLd.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Ambient from '../components/Ambient.astro';
 import { t } from '../lib/i18n';
 import type { Locale } from '../lib/site';
 
@@ -21,6 +23,20 @@ const ui = t(locale);
 <!doctype html>
 <html lang={ui.htmlLang}>
   <head>
+    {/* Theme before first paint: saved choice wins, otherwise light 07:00–19:00 local time. */}
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var t = null;
+        try { t = localStorage.getItem('jumpfde-theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          var h = new Date().getHours();
+          t = h >= 7 && h < 19 ? 'light' : 'dark';
+        }
+        d.setAttribute('data-theme', t);
+        d.style.colorScheme = t;
+      })();
+    </script>
     <SeoHead locale={locale} title={title} description={description} type={type} />
     {jsonLd && <JsonLd data={jsonLd} />}
     <!-- Google Analytics 4 (G-TDHXZ8CMZG) -->
@@ -33,11 +49,15 @@ const ui = t(locale);
     </script>
   </head>
   <body>
+    <Ambient locale={locale} />
     <a class="skip-link" href="#main">{ui.skip}</a>
     <Header locale={locale} />
     <main id="main">
       <slot />
     </main>
     <Footer locale={locale} />
+    <script>
+      import '../scripts/rzc-interactions';
+    </script>
   </body>
 </html>

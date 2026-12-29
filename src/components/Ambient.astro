@@ -1,0 +1,14 @@
+---
+import type { Locale } from '../lib/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+{/* Decorative background layers only: never carry content. */}
+<div class="rzc-bg" aria-hidden="true">
+  <canvas class="rzc-fluid" id="rzc-fluid"></canvas>
+  <div class="rzc-dots"></div>
+  <div class="rzc-vignette"></div>
+</div>
+<div class="rzc-progress" aria-hidden="true"><span id="rzc-progress-bar"></span></div>
+<svg class="kw-links" id="kw-links" aria-hidden="true" focusable="false"></svg>
+<div class="rzc-cursor" id="rzc-cursor" aria-hidden="true"><span></span></div>

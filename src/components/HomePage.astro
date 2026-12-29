@@ -12,6 +12,42 @@ const ui = t(locale);
 const zh = locale === 'zh';
 const jsonLd = await homeGraph(locale);
 
+// Hero inline keyword capsules. Splitting keeps the lead text byte-identical;
+// each capsule is a real link to its section or service page.
+interface KwSpec { phrase: string; href: string; nav: string; target?: string }
+const kwSpecs: KwSpec[] = zh
+  ? [
+      { phrase: '外贸', href: localePath('zh', '/services/foreign-trade/'), nav: 'services', target: localePath('zh', '/services/foreign-trade/') },
+      { phrase: '跨境电商', href: localePath('zh', '/services/cross-border-ecommerce/'), nav: 'services', target: localePath('zh', '/services/cross-border-ecommerce/') },
+      { phrase: '工作流', href: '#workflows', nav: 'cases' },
+      { phrase: '制造与工贸', href: localePath('zh', '/services/manufacturing-trade/'), nav: 'services', target: localePath('zh', '/services/manufacturing-trade/') },
+      { phrase: '10 大业务域', href: '#domains', nav: 'services', target: localePath('zh', '/services/manufacturing-trade/') },
+    ]
+  : [
+      { phrase: 'export', href: localePath('en', '/services/foreign-trade/'), nav: 'services', target: localePath('en', '/services/foreign-trade/') },
+      { phrase: 'cross-border e-commerce', href: localePath('en', '/services/cross-border-ecommerce/'), nav: 'services', target: localePath('en', '/services/cross-border-ecommerce/') },
+      { phrase: 'workflows', href: '#workflows', nav: 'cases' },
+      { phrase: '10 business domains', href: '#domains', nav: 'services', target: localePath('en', '/services/manufacturing-trade/') },
+      { phrase: 'manufacturing and industrial-trade', href: localePath('en', '/services/manufacturing-trade/'), nav: 'services', target: localePath('en', '/services/manufacturing-trade/') },
+    ];
+function splitLead(lead: string, specs: KwSpec[]) {
+  const parts: { text: string; kw?: KwSpec }[] = [];
+  let rest = lead;
+  while (rest.length) {
+    let best: { idx: number; spec: KwSpec } | null = null;
+    for (const spec of specs) {
+      const idx = rest.indexOf(spec.phrase);
+      if (idx >= 0 && (!best || idx < best.idx)) best = { idx, spec };
+    }
+    if (!best) { parts.push({ text: rest }); break; }
+    if (best.idx > 0) parts.push({ text: rest.slice(0, best.idx) });
+    parts.push({ text: best.spec.phrase, kw: best.spec });
+    rest = rest.slice(best.idx + best.spec.phrase.length);
+    specs = specs.filter((sp) => sp !== best!.spec);
+  }
+  return parts;
+}
+
 const {
   guideTitle,
   guideItems,
@@ -33,6 +69,7 @@ const {
   comparisonRows,
   domainsSection,
 } = getHomeData(locale);
+const leadParts = splitLead(L.lead, kwSpecs);
 ---
 <BaseLayout locale={locale} title={ui.meta.homeTitle} description={ui.meta.homeDesc} jsonLd={jsonLd}>
   <div class="home-layout">
@@ -108,16 +145,33 @@ const {
               {L.h1a}<br />{L.h1b}
             </h1>
 
-            <p class="hero-lead geo-answer">{L.lead}</p>
+            <p class="hero-lead geo-answer">{leadParts.map((part) => part.kw ? (
+              <a class="kw-capsule" href={part.kw.href} data-kw-nav={part.kw.nav} data-kw-target={part.kw.target}><span class="kw-text">{part.text}</span></a>
+            ) : part.text)}</p>
 
             <div class="hero-cta-row">
-              <a class="pill-btn pill-btn-dark" href="#workflows">
+              <a class="pill-btn pill-btn-dark" href="#contact">
+                <span>{L.cta2}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a class="pill-btn pill-btn-light" href="#workflows">
                 <span>{L.cta1}</span>
                 <span aria-hidden="true">↓</span>
               </a>
-              <a class="pill-btn pill-btn-light" href="#contact">
-                <span>{L.cta2}</span>
-                <span aria-hidden="true">↗</span>
+            </div>
+
+            <div class="hero-contact-row">
+              <a class="hero-contact" href={CONTACT.mailto} data-kw-nav="contact">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="m3.5 6 6.5 5 6.5-5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                <span>{CONTACT.email}</span>
+              </a>
+              <a class="hero-contact" href={CONTACT.github} rel="me noopener" target="_blank">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M10 1.8a8.2 8.2 0 0 0-2.6 16c.4.1.6-.2.6-.4v-1.5c-2.3.5-2.8-1-2.8-1-.4-.9-.9-1.2-.9-1.2-.8-.5.1-.5.1-.5.8.1 1.3.9 1.3.9.7 1.3 2 1 2.4.7.1-.6.3-1 .5-1.2-1.8-.2-3.8-.9-3.8-4.1 0-.9.3-1.6.9-2.2-.1-.2-.4-1.1.1-2.2 0 0 .7-.2 2.3.8a7.8 7.8 0 0 1 4.2 0c1.6-1 2.3-.8 2.3-.8.5 1.1.2 2 .1 2.2.6.6.9 1.3.9 2.2 0 3.2-2 3.9-3.8 4.1.3.3.6.8.6 1.6v2.3c0 .2.2.5.6.4A8.2 8.2 0 0 0 10 1.8Z"/></svg>
+                <span>GitHub</span>
+              </a>
+              <a class="hero-contact" href={CONTACT.x} rel="me noopener" target="_blank">
+                <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M11.7 8.7 17.6 2h-1.4l-5.1 5.8L6.9 2H2.2l6.2 8.8L2.2 18h1.4l5.4-6.2 4.4 6.2h4.7l-6.4-9.3Zm-1.9 2.2-.6-.9L4.3 3h2.1l4 5.7.6.9 5.2 7.4h-2.1l-4.3-6.1Z"/></svg>
+                <span>X</span>
               </a>
             </div>
           </div>
@@ -567,7 +621,16 @@ const {
             <a class="domains-more" href={domainsSection.moreHref}>{domainsSection.more}</a>
           </div>
 
-          <figure class="home-diagram">
+          <figure class="home-diagram domains-diagram">
+            <div class="domain-hl-layer" aria-hidden="true">
+              {domainsSection.items.map((d, i) => (
+                <span class="domain-hl" data-hl-idx={i} style={`--c:${i % 5};--r:${Math.floor(i / 5)}`}></span>
+              ))}
+              <span class="domain-hl-base"></span>
+              <span class="domain-flow">
+                <span>{zh ? '输入' : 'Input'}</span><i>→</i><span>{zh ? 'AI 处理' : 'AI processing'}</span><i>→</i><span>{zh ? '人工复核' : 'Human review'}</span>
+              </span>
+            </div>
             <img src={domainsSection.diagram} alt={domainsSection.diagramAlt} width="1200" height="760" loading="lazy" decoding="async" />
             <figcaption><span class="home-diagram-tag">{zh ? '流程示意图 / Workflow Diagram' : 'Workflow Diagram / 流程示意图'}</span> {domainsSection.diagramCaption}</figcaption>
           </figure>
