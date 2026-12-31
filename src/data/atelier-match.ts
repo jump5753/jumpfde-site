@@ -78,7 +78,7 @@ export const atelierCopy: Record<Locale, Copy> = {
     ogLocale: 'en_US',
     brand: 'Atelier Match: Wardrobe',
     altName: ['绮妆衣橱', 'Atelier Match', 'Atelier Wardrobe', 'Atelier Match Wardrobe'],
-    title: 'Atelier Match: Wardrobe | Cozy Fashion Match 3, Offline & No Ads',
+    title: 'Atelier Match: Wardrobe | Offline Fashion Match 3, No Ads',
     description:
       'Fashion match 3 in a cozy offline iPhone puzzle game: 81 levels, 54 watercolor wardrobe pieces and flatlay styling. No ads, in-app purchases or energy timers.',
     keywords: [
