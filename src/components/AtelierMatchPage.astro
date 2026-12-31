@@ -1,0 +1,426 @@
+---
+// Standalone bilingual landing page. Deliberately does not import the site-wide
+// layout or styles, so it cannot affect (or be affected by) the JumpFDE pages.
+import JsonLd from './JsonLd.astro';
+import { SITE_URL, type Locale } from '../lib/site';
+import {
+  APP_STORE_URL, OG_IMAGE, POSTER_MENU, PRIVACY_URL, SUPPORT_URL, VIDEO_SRC,
+  atelierCopy, atelierJsonLd, atelierPath,
+} from '../data/atelier-match';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = atelierCopy[locale];
+const other: Locale = locale === 'zh' ? 'en' : 'zh';
+const home = locale === 'zh' ? '/zh/' : '/';
+const canonical = SITE_URL + atelierPath(locale);
+const ogImage = SITE_URL + OG_IMAGE;
+const ogVideo = SITE_URL + VIDEO_SRC;
+---
+<!doctype html>
+<html lang={c.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{c.title}</title>
+    <meta name="description" content={c.description} />
+    <meta name="author" content="junbaby (Qing Ke)" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#FAF6F0" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={SITE_URL + atelierPath('en')} />
+    <link rel="alternate" hreflang="zh-Hans" href={SITE_URL + atelierPath('zh')} />
+    <link rel="alternate" hreflang="x-default" href={SITE_URL + atelierPath('en')} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JumpFDE" />
+    <meta property="og:title" content={c.title} />
+    <meta property="og:description" content={c.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={c.ogLocale} />
+    <meta property="og:locale:alternate" content={atelierCopy[other].ogLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={c.brand} />
+    <meta property="og:video" content={ogVideo} />
+    <meta property="og:video:type" content="video/mp4" />
+    <meta property="og:video:width" content="720" />
+    <meta property="og:video:height" content="1558" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={c.title} />
+    <meta name="twitter:description" content={c.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={c.brand} />
+
+    <JsonLd data={atelierJsonLd(locale)} />
+    <!-- Google Analytics 4: same property as the rest of jumpfde.dev -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-TDHXZ8CMZG"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-TDHXZ8CMZG');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="brand" href={atelierPath(locale)} aria-current="page">
+          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+            <circle cx="15" cy="15" r="14.25" fill="#FDFBF7" stroke="#C7A56B" stroke-width="1" />
+            <path d="M15 12.6v-1.3c1.5-.3 2.2-1.1 2.2-2.2A2.2 2.2 0 0 0 15 7a2.2 2.2 0 0 0-2.2 2.1M15 12.6l8 5.6c.9.7.5 1.9-.6 1.9H7.600c-1.100 0-1.500-1.200-.6-1.900z" fill="none" stroke="#A94468" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{c.brand}</span>
+        </a>
+        <nav class="top-nav" aria-label={c.back}>
+          <a class="back" href={home} aria-label={c.backLabel}><span aria-hidden="true">←</span> {c.back}</a>
+          <a class="lang" href={atelierPath(other)} hreflang={atelierCopy[other].htmlLang} lang={atelierCopy[other].htmlLang} aria-label={c.switchLabel}>{c.switchText}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="wrap hero">
+        <div class="hero-copy">
+          <p class="eyebrow">{c.eyebrow}</p>
+          <h1><span class="h1-brand">{c.brand}</span>{' '}<span class="h1-phrase">{c.h1Phrase}</span></h1>
+          <p class="subtitle">{c.subtitle}</p>
+          <p class="summary">{c.summary}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href={APP_STORE_URL}>{c.ctaStore}</a>
+            <a class="btn btn-secondary" href="#gameplay" data-watch>
+              <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.200v11.600L11 7z" fill="currentColor" /></svg>
+              {c.ctaWatch}
+            </a>
+          </div>
+          <ul class="pills" aria-label={c.pillsLabel}>
+            {c.pills.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+
+        <figure class="hero-media" id="gameplay" data-player>
+          <div class="phone">
+            <video
+              src={VIDEO_SRC}
+              poster={POSTER_MENU}
+              width="720"
+              height="1558"
+              controls
+              playsinline
+              preload="metadata"
+              aria-label={c.video.label}
+            ><a href={VIDEO_SRC}>{c.video.fallback}</a></video>
+          </div>
+          <div class="modes" role="group" aria-label={c.video.group} data-modes hidden>
+            <button type="button" data-mode="sound" aria-pressed="false">{c.video.sound}</button>
+            <button type="button" data-mode="muted" aria-pressed="false">{c.video.muted}</button>
+          </div>
+          <p class="play-status" role="status" data-status data-blocked={c.video.blocked}></p>
+          <figcaption>{c.video.caption}</figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap section" aria-labelledby="highlights-title">
+        <h2 id="highlights-title">{c.highlights.title}</h2>
+        <ul class="cards">
+          {c.highlights.items.map((h, i) => (
+            <li class="card">
+              <span class="figure" aria-hidden="true">
+                {i < 2 ? h.figure : (
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    {i === 2
+                      ? <path d="M5 8h30v24H5zM15 8v24M25 8v24M5 20h30" />
+                      : <path d="M6 9h28v25H6zM6 16h28M13 5v7M27 5v7M20 20l1.500 3.200 3.500.4-2.600 2.400.7 3.500-3.100-1.800-3.100 1.800.7-3.500-2.600-2.400 3.500-.4z" />}
+                  </svg>
+                )}
+              </span>
+              <h3>{h.title}</h3>
+              <p>{h.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="promise" aria-labelledby="promise-title">
+        <div class="wrap promise-grid">
+          <div class="promise-head">
+            <p class="eyebrow">{c.promise.eyebrow}</p>
+            <h2 id="promise-title">{c.promise.title}</h2>
+            <p class="lead">{c.promise.lead}</p>
+          </div>
+          <ul class="promise-list">
+            {c.promise.items.map((p) => (
+              <li>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="wrap section screens" aria-labelledby="screens-title">
+        <div class="screens-head">
+          <h2 id="screens-title">{c.screens.title}</h2>
+          <p class="lead">{c.screens.lead}</p>
+        </div>
+        <div class="shots">
+          {c.screens.items.map((s) => (
+            <figure>
+              <div class="phone">
+                <img src={s.src} alt={s.alt} width="720" height="1558" loading="lazy" decoding="async" />
+              </div>
+              <figcaption>{s.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section class="wrap section faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">{c.faqTitle}</h2>
+        <div class="faq-list">
+          {c.faq.map((f, i) => (
+            <details open={i === 0}>
+              <summary><h3>{f.q}</h3></summary>
+              <p>{f.a.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="wrap final" aria-labelledby="final-title">
+        <h2 id="final-title">{c.final.title}</h2>
+        <p class="lead">{c.final.body}</p>
+        <a class="btn btn-primary" href={APP_STORE_URL}>{c.ctaStore}</a>
+        <p class="final-links">
+          <a href={SUPPORT_URL}>{c.support}</a>
+          <a href={PRIVACY_URL}>{c.privacy}</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-row">
+        <p>© 2026 junbaby (Qing Ke)</p>
+        <nav aria-label={c.footerNav}>
+          <a href={PRIVACY_URL}>{c.privacy}</a>
+          <a href={SUPPORT_URL}>{c.support}</a>
+          <a href={home}>JumpFDE</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  html {
+    --bg: #FAF6F0;
+    --bg-deep: #F5EFE6;
+    --card: #FDFBF7;
+    --line: #E9DFD3;
+    --ink: #2D2422;
+    --muted: #6E5F5A;
+    --berry: #A94468;
+    --berry-dark: #923757;
+    --gold: #C7A56B;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html:lang(zh-Hans) {
+    --serif: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', STSong, SimSun, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 400 1.0625rem/1.65 var(--sans);
+    overflow-x: clip;
+    background:
+      radial-gradient(42rem 34rem at 88% 8rem, rgb(233 180 190 / .38), transparent 70%),
+      radial-gradient(34rem 28rem at 62% 38rem, rgb(224 200 156 / .28), transparent 70%),
+      radial-gradient(38rem 30rem at -6% 30rem, rgb(214 205 222 / .34), transparent 70%),
+      var(--bg);
+  }
+  h1, h2, h3, p, ul, figure { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; text-wrap: balance; }
+  h2 { font-size: clamp(1.8rem, 1.35rem + 1.9vw, 2.75rem); line-height: 1.18; letter-spacing: -.012em; }
+  html:lang(zh-Hans) h1, html:lang(zh-Hans) h2 { letter-spacing: .02em; }
+  h3 { font-size: 1.0625rem; line-height: 1.4; font-weight: 600; }
+  a { color: var(--berry); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { color: var(--berry-dark); }
+  :focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+  .section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .lead { color: var(--muted); font-size: 1.125rem; max-width: 34rem; text-wrap: pretty; }
+  .eyebrow { color: var(--berry); font-size: .9375rem; font-weight: 600; }
+
+  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 10; padding: .6rem 1rem; background: var(--ink); color: #fff; border-radius: 8px; }
+  .skip:focus { top: 1rem; color: #fff; }
+
+  .top { border-bottom: 1px solid var(--line); }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); font: 600 1.0625rem/1.2 var(--serif); text-decoration: none; }
+  .brand svg { flex: none; }
+  .brand:hover { color: var(--berry-dark); }
+  .top-nav { display: flex; align-items: center; gap: .5rem; flex: none; font-size: .9375rem; }
+  .top-nav a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; text-decoration: none; }
+  .back { color: var(--muted); padding-inline: .5rem; }
+  .lang { justify-content: center; min-width: 3.25rem; padding-inline: .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 600; }
+  .lang:hover { border-color: var(--gold); }
+
+  .hero { display: grid; gap: 3rem; padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 6vw, 5rem); }
+  .hero-copy { min-width: 0; }
+  h1 { margin-top: .9rem; }
+  .h1-brand { display: block; font-size: clamp(2.6rem, 1.7rem + 4.1vw, 4.75rem); line-height: 1.04; letter-spacing: -.022em; }
+  html:lang(zh-Hans) .h1-brand { font-size: clamp(3.1rem, 2rem + 5vw, 5.5rem); letter-spacing: .04em; line-height: 1.15; }
+  .h1-phrase { display: block; margin-top: .8rem; font-size: clamp(1.15rem, 1rem + .7vw, 1.5rem); line-height: 1.35; font-weight: 400; color: var(--berry); }
+  .subtitle { margin-top: 1.4rem; max-width: 33rem; font-size: 1.1875rem; line-height: 1.55; text-wrap: pretty; }
+  .summary { margin-top: .9rem; max-width: 35rem; color: var(--muted); text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.9rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .7rem 1.5rem; border: 1px solid transparent; border-radius: 999px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color .18s, border-color .18s; }
+  .btn-primary, .btn-primary:hover { color: #fff; }
+  .btn-primary { background: var(--berry); }
+  .btn-primary:hover { background: var(--berry-dark); }
+  .btn-secondary { background: var(--card); border-color: #D9C9B8; color: var(--ink); }
+  .btn-secondary:hover { border-color: var(--berry); color: var(--berry-dark); }
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
+  .pills li { padding: .3rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: rgb(253 251 247 / .8); font-size: .9375rem; color: var(--muted); }
+
+  .phone { padding: 9px; border-radius: 44px; background: var(--ink); box-shadow: 0 0 0 1px var(--gold), 0 28px 56px -24px rgb(84 48 50 / .45); }
+  .phone video, .phone img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1558; border-radius: 35px; background: var(--bg-deep); object-fit: cover; }
+  .hero-media { justify-self: center; width: 100%; max-width: 19.5rem; scroll-margin-top: 1.25rem; text-align: center; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 1.25rem; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .modes[hidden] { display: none; }
+  .modes button { min-height: 2.75rem; padding: .3rem .6rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 600 .9375rem/1.2 var(--sans); cursor: pointer; transition: background-color .18s, color .18s; }
+  .modes button:hover { background: var(--bg-deep); }
+  .modes button[aria-pressed='true'] { background: var(--berry); color: #fff; }
+  .play-status { font-size: .9375rem; color: var(--berry-dark); }
+  .play-status:not(:empty) { margin-top: .75rem; }
+  figcaption { margin-top: .85rem; color: var(--muted); font-size: .9375rem; line-height: 1.5; text-wrap: balance; }
+
+  .cards { display: grid; gap: 1rem; margin-top: 2.25rem; }
+  .card { padding: 1.5rem; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+  .card p { margin-top: .4rem; color: var(--muted); font-size: 1rem; }
+  .figure { display: flex; align-items: center; height: 3.25rem; margin-bottom: 1rem; color: var(--berry); font: 400 3.25rem/1 var(--serif); font-variant-numeric: lining-nums; }
+
+  .promise { background: linear-gradient(100deg, rgb(243 222 222 / .75), rgb(245 239 230 / .9) 60%); border-block: 1px solid var(--line); }
+  .promise-grid { display: grid; gap: 2.5rem; padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .promise-head h2 { margin: .5rem 0 1rem; }
+  .promise-list li { padding-block: 1.1rem; border-top: 1px solid #DFCFC3; }
+  .promise-list li:last-child { border-bottom: 1px solid #DFCFC3; }
+  .promise-list p { margin-top: .15rem; color: var(--muted); }
+
+  .screens { display: grid; gap: 2.5rem; align-items: center; }
+  .screens-head .lead { margin-top: 1rem; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.9rem, 4vw, 2.5rem); max-width: 38rem; }
+  .shots figure { min-width: 0; text-align: center; }
+
+  .faq { padding-top: 0; }
+  .faq-list { margin-top: 1.75rem; border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; padding-block: 1.15rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; flex: none; width: .6rem; height: .6rem; margin-right: .25rem; border: solid var(--berry); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .18s; }
+  details[open] summary::after { transform: rotate(225deg); }
+  summary:hover { color: var(--berry-dark); }
+  details p { max-width: 44rem; padding-bottom: 1.35rem; color: var(--muted); }
+
+  .final { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--line); text-align: center; }
+  .final .lead { margin: .9rem auto 1.75rem; }
+  .final-links { display: flex; justify-content: center; gap: 1.75rem; margin-top: 1.1rem; }
+  .final-links a, .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+  .foot { border-top: 1px solid var(--line); background: var(--bg-deep); color: var(--muted); font-size: .9375rem; }
+  .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding-block: 1.25rem; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .foot a { color: var(--ink); }
+
+  @media (max-width: 26rem) {
+    .actions .btn { width: 100%; }
+    .brand { font-size: 1rem; }
+    .shots .phone { padding: 6px; border-radius: 28px; }
+    .shots .phone img { border-radius: 22px; }
+  }
+  @media (min-width: 40rem) {
+    .cards { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 58rem) {
+    .hero { grid-template-columns: minmax(0, 1fr) 19.5rem; gap: clamp(3rem, 7vw, 6rem); align-items: center; }
+    .cards { grid-template-columns: repeat(4, 1fr); }
+    .promise-grid { grid-template-columns: 5fr 6fr; gap: 5rem; }
+    .screens { grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); gap: 4rem; }
+    .faq { display: grid; grid-template-columns: 4fr 8fr; gap: 3rem; }
+    .faq-list { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+
+<script>
+  const player = document.querySelector<HTMLElement>('[data-player]');
+  const video = player?.querySelector('video');
+  const modes = player?.querySelector<HTMLElement>('[data-modes]');
+  const status = player?.querySelector<HTMLElement>('[data-status]');
+
+  if (player && video && modes && status) {
+    const buttons = [...modes.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const currentMode = () => (video.muted || video.volume === 0 ? 'muted' : 'sound');
+
+    // Buttons always mirror the real video state, including native-control changes.
+    const sync = () => {
+      const active = video.paused || video.ended ? null : currentMode();
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.mode === active));
+    };
+
+    const play = async (mode: string | undefined) => {
+      status.textContent = '';
+      video.muted = mode === 'muted';
+      if (mode === 'sound' && video.volume === 0) video.volume = 1;
+      try {
+        await video.play();
+      } catch (err) {
+        // AbortError only means a pause or newer request interrupted this one.
+        if (!(err instanceof DOMException && err.name === 'AbortError')) {
+          status.textContent = status.dataset.blocked ?? '';
+        }
+      }
+      sync();
+    };
+
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        if (!video.paused && b.dataset.mode === currentMode()) video.pause();
+        else void play(b.dataset.mode);
+      });
+    }
+    for (const e of ['play', 'pause', 'ended', 'volumechange']) video.addEventListener(e, sync);
+    video.addEventListener('playing', () => { status.textContent = ''; });
+
+    document.querySelector('[data-watch]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      player.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      video.focus({ preventScroll: true });
+      void play('sound');
+    });
+
+    modes.hidden = false;
+    sync();
+  }
+</script>

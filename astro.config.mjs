@@ -21,7 +21,7 @@ export default defineConfig({
       },
       // Same date as JSON-LD dateModified (SITE_UPDATED in src/lib/jsonld.ts).
       serialize(item) {
-        item.lastmod = '2026-12-28';
+        item.lastmod = /\/fashion-match-3\/$/.test(item.url) ? '2026-12-31' : '2026-12-28';
         return item;
       },
     }),
