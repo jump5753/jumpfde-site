@@ -1,0 +1,489 @@
+---
+// Standalone bilingual landing page. Deliberately does not import the site-wide
+// layout or styles, so it cannot affect (or be affected by) the other pages.
+import JsonLd from './JsonLd.astro';
+import { SITE_URL, type Locale } from '../lib/site';
+import {
+  APP_STORE_URL, ICON, OG_IMAGE, PRIVACY_URL, SUDOKU_UPDATED, SUPPORT_URL, VIDEO,
+  sudokuCopy, sudokuJsonLd, sudokuPath,
+} from '../data/meet-sudoku';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = sudokuCopy[locale];
+const other: Locale = locale === 'zh' ? 'en' : 'zh';
+const home = locale === 'zh' ? '/zh/' : '/';
+const canonical = SITE_URL + sudokuPath(locale);
+const ogImage = SITE_URL + OG_IMAGE;
+const ogVideo = SITE_URL + VIDEO.src;
+const updatedLabel = new Date(SUDOKU_UPDATED).toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+<!doctype html>
+<html lang={c.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{c.title}</title>
+    <meta name="description" content={c.description} />
+    <meta name="author" content="junbaby (Qing Ke)" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#EAEBE6" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={SITE_URL + sudokuPath('en')} />
+    <link rel="alternate" hreflang="zh-Hans" href={SITE_URL + sudokuPath('zh')} />
+    <link rel="alternate" hreflang="x-default" href={SITE_URL + sudokuPath('en')} />
+    <link rel="icon" href={ICON} type="image/png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JumpFDE" />
+    <meta property="og:title" content={c.title} />
+    <meta property="og:description" content={c.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={c.ogLocale} />
+    <meta property="og:locale:alternate" content={sudokuCopy[other].ogLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={c.ogImageAlt} />
+    <meta property="og:video" content={ogVideo} />
+    <meta property="og:video:url" content={ogVideo} />
+    <meta property="og:video:secure_url" content={ogVideo} />
+    <meta property="og:video:type" content="video/mp4" />
+    <meta property="og:video:width" content={String(VIDEO.width)} />
+    <meta property="og:video:height" content={String(VIDEO.height)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={c.title} />
+    <meta name="twitter:description" content={c.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={c.ogImageAlt} />
+
+    <JsonLd data={sudokuJsonLd(locale)} />
+    <!-- Google Analytics 4: same property as the rest of jumpfde.dev -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-TDHXZ8CMZG"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-TDHXZ8CMZG');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="brand" href={sudokuPath(locale)} aria-current="page">
+          <img src={ICON} alt="" width="36" height="36" />
+          <span>{c.brand}</span>
+        </a>
+        <nav class="top-nav" aria-label={c.navLabel}>
+          <a class="back" href={home}><span class="arrow" aria-hidden="true">←</span>{c.back}</a>
+          <a class="lang" href={sudokuPath(other)} hreflang={sudokuCopy[other].htmlLang} lang={sudokuCopy[other].htmlLang} aria-label={c.switchLabel}>{c.switchText}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="wrap hero">
+        <div class="hero-copy">
+          <p class="eyebrow">{c.eyebrow}</p>
+          <h1>{c.brand}</h1>
+          <p class="subtitle">{c.subtitle}</p>
+          <p class="terms">{c.terms}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href={APP_STORE_URL}>{c.ctaStore}</a>
+            <a class="btn btn-secondary" href="#gameplay" data-watch>
+              <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.200v11.600L11 7z" fill="currentColor" /></svg>
+              {c.ctaWatch}
+            </a>
+          </div>
+          <ul class="pills" aria-label={c.pillsLabel}>
+            {c.pills.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+
+        <figure class="hero-media" id="gameplay" data-player>
+          <div class="stage">
+            <div class="phone">
+              <video
+                src={VIDEO.src}
+                poster={VIDEO.poster}
+                width={VIDEO.width}
+                height={VIDEO.height}
+                controls
+                playsinline
+                preload="metadata"
+                aria-label={c.video.label}
+              ><a href={VIDEO.src}>{c.video.fallback}</a></video>
+            </div>
+          </div>
+          <button class="sound" type="button" data-sound data-on={c.video.soundOn} data-off={c.video.soundOff} hidden>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7.500v5h3l4 3.500V4L6 7.500z" />
+              <path class="waves" d="M13 7.500a3.500 3.500 0 0 1 0 5M15 5.200a7 7 0 0 1 0 9.600" />
+              <path class="cross" d="m13.500 8 4 4m0-4-4 4" />
+            </svg>
+            <span data-sound-label>{c.video.soundOn}</span>
+          </button>
+          <p class="play-status" role="status" data-status data-blocked={c.video.blocked}></p>
+          <figcaption>{c.video.caption}</figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap section" aria-labelledby="highlights-title">
+        <h2 id="highlights-title">{c.highlights.title}</h2>
+        <p class="lead">{c.highlights.lead}</p>
+        <ul class="board">
+          {c.highlights.items.map((h, i) => (
+            <li class="cell">
+              <svg class="glyph" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+                {i === 0 && [0, 1, 2, 3].map((n) => (
+                  <rect x={1 + n * 18} y={53 - n * 16} width="16" height={18 + n * 16} class:list={[n < 2 ? 'fill' : 'line']} />
+                ))}
+                {i === 1 && (
+                  <Fragment>
+                    <path class="line" d="M1 1h70v70H1zM24.300 1v70M47.700 1v70M1 24.300h70M1 47.700h70" />
+                    <rect class="fill" x="24.300" y="24.300" width="23.400" height="23.400" />
+                    <text x="36" y="43" class="digit">9</text>
+                  </Fragment>
+                )}
+                {i === 2 && (
+                  <Fragment>
+                    <rect class="line" x="1" y="1" width="70" height="70" />
+                    {[1, 2, 4, 6, 9].map((n) => (
+                      <text x={14 + ((n - 1) % 3) * 22} y={19 + Math.floor((n - 1) / 3) * 22} class="pencil">{n}</text>
+                    ))}
+                  </Fragment>
+                )}
+                {i === 3 && (
+                  <Fragment>
+                    <rect class="line" x="1" y="10" width="70" height="52" rx="5" />
+                    <path class="line" d="M8 18h36v36H8zM20 18v36M32 18v36M8 30h36M8 42h36" />
+                    <path class="fill" d="M51 18h13v9H51zM51 31.500h13v9H51zM51 45h13v9H51z" />
+                  </Fragment>
+                )}
+              </svg>
+              <div>
+                <h3>{h.title}</h3>
+                <p>{h.body}</p>
+                <ul class="points">
+                  {h.points.map((p) => <li>{p}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="offline" aria-labelledby="offline-title">
+        <div class="wrap section">
+          <h2 id="offline-title">{c.offline.title}</h2>
+          <p class="lead">{c.offline.lead}</p>
+          <ul class="scenes">
+            {c.offline.items.map((o) => (
+              <li>
+                <h3>{o.title}</h3>
+                <p>{o.body}</p>
+              </li>
+            ))}
+          </ul>
+          <p class="note">{c.offline.note}</p>
+        </div>
+      </section>
+
+      <section class="wrap section" aria-labelledby="compare-title">
+        <h2 id="compare-title">{c.compare.title}</h2>
+        <p class="lead">{c.compare.lead}</p>
+        <div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+          <table>
+            <caption>{c.compare.caption}</caption>
+            <thead>
+              <tr>{c.compare.columns.map((h) => <th scope="col">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {c.compare.rows.map(([feature, ours, typical]) => (
+                <tr>
+                  <th scope="row">{feature}</th>
+                  <td class="ours">{ours}</td>
+                  <td>{typical}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{c.compare.note}</p>
+      </section>
+
+      <section class="wrap section screens" aria-labelledby="screens-title">
+        <h2 id="screens-title">{c.screens.title}</h2>
+        <p class="lead">{c.screens.lead}</p>
+        <div class="shots">
+          {c.screens.items.map((s) => (
+            <figure class:list={[{ pad: s.width === 1200 }]}>
+              <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" />
+              <figcaption>{s.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section class="wrap section faq" aria-labelledby="faq-title">
+        <div>
+          <h2 id="faq-title">{c.faqTitle}</h2>
+          <p class="faq-more"><a href={SUPPORT_URL}>{c.faqMore}</a></p>
+        </div>
+        <div class="faq-list">
+          {c.faq.map((f, i) => (
+            <details open={i === 0}>
+              <summary><h3>{f.q}</h3></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="final" aria-labelledby="final-title">
+        <div class="wrap">
+          <img src={ICON} alt="" width="80" height="80" loading="lazy" decoding="async" />
+          <h2 id="final-title">{c.final.title}</h2>
+          <p class="lead">{c.final.body}</p>
+          <a class="btn btn-primary" href={APP_STORE_URL}>{c.ctaStore}</a>
+          <p class="byline">{c.madeBy} junbaby (Qing Ke)</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-row">
+        <p>© 2026 junbaby (Qing Ke) · {c.updated} <time datetime={SUDOKU_UPDATED}>{updatedLabel}</time></p>
+        <nav aria-label={c.footerNav}>
+          <a href={PRIVACY_URL}>{c.privacy}</a>
+          <a href={SUPPORT_URL}>{c.support}</a>
+          <a href={home}>JumpFDE</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  html {
+    --bg: #EAEBE6;
+    --card: #F7F7F5;
+    --card-hi: #FDFDFB;
+    --line: #CDCFC6;
+    --ink: #242622;
+    --muted: #565A50;
+    --lime: #B3C349;
+    --lime-hi: #C1D056;
+    --olive: #555B35;
+    --serif: 'New York', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html:lang(zh-Hans) {
+    --serif: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', STSong, SimSun, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 400 1.0625rem/1.65 var(--sans); overflow-x: clip; }
+  h1, h2, h3, p, ul, figure { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  img, video { display: block; max-width: 100%; height: auto; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; text-wrap: balance; }
+  h1 { margin-top: .9rem; font-size: clamp(3rem, 1.9rem + 4.8vw, 5.5rem); line-height: 1.02; letter-spacing: -.025em; }
+  h2 { font-size: clamp(1.8rem, 1.35rem + 1.8vw, 2.7rem); line-height: 1.2; letter-spacing: -.012em; }
+  h3 { font-size: 1.1875rem; line-height: 1.4; font-weight: 600; }
+  html:lang(zh-Hans) h1 { font-size: clamp(3.500rem, 2.200rem + 5.500vw, 6.250rem); line-height: 1.15; letter-spacing: .04em; }
+  html:lang(zh-Hans) h2 { letter-spacing: .02em; line-height: 1.35; }
+  a { color: var(--olive); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; border-radius: 4px; }
+  .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+  .section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .lead { margin-top: 1rem; max-width: 42rem; color: var(--muted); font-size: 1.125rem; text-wrap: pretty; }
+  .note { margin-top: 1.25rem; color: var(--muted); font-size: .9375rem; }
+  .eyebrow { color: var(--olive); font-size: .9375rem; font-weight: 600; }
+
+  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 10; padding: .6rem 1rem; background: var(--ink); color: #fff; border-radius: 6px; }
+  .skip:focus { top: 1rem; color: #fff; }
+
+  .top { border-bottom: 1px solid var(--line); }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: .65rem; min-width: 0; min-height: 2.75rem; color: var(--ink); font: 600 1.0625rem/1.2 var(--serif); text-decoration: none; }
+  .brand img { flex: none; border-radius: 8px; }
+  .top-nav { display: flex; align-items: center; gap: .5rem; flex: none; font-size: .9375rem; }
+  .top-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .back { gap: .35rem; padding-inline: .5rem; color: var(--muted); }
+  .lang { justify-content: center; min-width: 3.25rem; padding-inline: .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-weight: 600; }
+  .lang:hover { border-color: var(--olive); }
+
+  .hero { display: grid; gap: 3rem; padding-block: clamp(2.5rem, 6vw, 4.500rem) clamp(3rem, 6vw, 5rem); }
+  .hero-copy, .hero-media { min-width: 0; }
+  .subtitle { margin-top: 1.4rem; max-width: 33rem; font-size: 1.25rem; line-height: 1.55; text-wrap: pretty; }
+  .terms { margin-top: .8rem; max-width: 33rem; color: var(--muted); text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.9rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .7rem 1.5rem; border: 1px solid transparent; border-radius: 12px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color .18s, border-color .18s; }
+  .btn, .btn:hover { color: var(--ink); }
+  .btn-primary { background: var(--lime); }
+  .btn-primary:hover { background: var(--lime-hi); }
+  .btn-secondary { background: var(--card-hi); border-color: var(--line); }
+  .btn-secondary:hover { border-color: var(--olive); }
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
+  .pills li { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--muted); font-size: .9375rem; }
+
+  /* A 9x9 grid behind the phone: hairlines per cell, heavier lines per box. */
+  .hero-media { width: 100%; max-width: 30rem; margin-inline: auto; scroll-margin-top: 1rem; text-align: center; }
+  .stage {
+    display: grid; place-items: center; padding-block: 1.75rem;
+    border: 2px solid #A9AC9F;
+    background:
+      linear-gradient(90deg, transparent calc(100% / 3 - 1px), #A9AC9F 0 calc(100% / 3 + 1px), transparent 0 calc(200% / 3 - 1px), #A9AC9F 0 calc(200% / 3 + 1px), transparent 0),
+      linear-gradient(transparent calc(100% / 3 - 1px), #A9AC9F 0 calc(100% / 3 + 1px), transparent 0 calc(200% / 3 - 1px), #A9AC9F 0 calc(200% / 3 + 1px), transparent 0),
+      linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / 11.111% 100%,
+      linear-gradient(var(--line) 1px, transparent 0) 0 0 / 100% 11.111%,
+      var(--card);
+  }
+  .phone { width: min(17.5rem, 78%); padding: 8px; border-radius: 40px; background: var(--ink); box-shadow: 0 24px 48px -22px rgb(36 38 34 / .55); }
+  .phone video { width: 100%; aspect-ratio: 448 / 960; border-radius: 32px; background: #1B1C1A; object-fit: cover; }
+  .sound { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: 1rem; padding: .3rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card-hi); color: var(--ink); font: 600 .9375rem/1.2 var(--sans); cursor: pointer; }
+  .sound:hover { border-color: var(--olive); }
+  .sound[hidden] { display: none; }
+  .sound .cross, .sound[data-muted] .waves { display: none; }
+  .sound[data-muted] .cross { display: inline; }
+  .play-status { color: var(--olive); font-size: .9375rem; }
+  figcaption { margin-top: .75rem; color: var(--muted); font-size: .9375rem; line-height: 1.5; text-wrap: balance; }
+
+  /* Highlights read as one sudoku box: heavy outline, hairlines inside. */
+  .board { display: grid; gap: 1px; margin-top: 2.5rem; border: 2px solid var(--ink); background: var(--line); }
+  .cell { display: grid; gap: 1.25rem; align-content: start; padding: clamp(1.4rem, 3vw, 2.25rem); background: var(--card); }
+  .cell p { margin-top: .5rem; color: var(--muted); text-wrap: pretty; }
+  .glyph .line { fill: none; stroke: var(--olive); stroke-width: 1.500; }
+  .glyph .fill { fill: var(--lime); }
+  .glyph .digit { fill: var(--ink); font: 600 20px var(--serif); text-anchor: middle; }
+  .glyph .pencil { fill: var(--olive); font: 500 14px var(--sans); text-anchor: middle; }
+  .points { margin-top: 1rem; font-size: 1rem; }
+  .points li { padding-block: .45rem; border-top: 1px solid var(--line); line-height: 1.5; }
+
+  .offline { background: var(--ink); color: #F1F2EC; }
+  .offline .lead, .offline .note, .scenes p { color: #C3C6BA; }
+  .scenes { display: grid; gap: 1.75rem; margin-top: 2.5rem; }
+  .scenes li { padding-top: 1.1rem; border-top: 2px solid var(--lime); }
+  .scenes p { margin-top: .4rem; text-wrap: pretty; }
+  .offline .note { margin-top: 2.25rem; }
+
+  .table-scroll { margin-top: 2.25rem; overflow-x: auto; border: 2px solid var(--ink); background: var(--card); }
+  table { width: 100%; min-width: 40rem; border-collapse: collapse; text-align: left; }
+  caption { padding: .9rem 1.25rem; color: var(--muted); font-size: .9375rem; text-align: left; }
+  th, td { padding: .95rem 1.25rem; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  thead th { font-weight: 600; }
+  thead th:nth-child(2) { background: var(--lime); }
+  tbody th { width: 22%; font-weight: 600; }
+  td { width: 39%; color: var(--muted); }
+  .ours { background: var(--card-hi); color: var(--ink); font-weight: 500; }
+
+  .screens { padding-top: 0; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 1.25rem; margin-top: 2.25rem; }
+  .shots figure { min-width: 0; }
+  .shots img { width: 100%; border: 1px solid var(--line); border-radius: 18px; }
+  .shots .pad { grid-column: 1 / -1; }
+
+  .faq { padding-top: 0; }
+  .faq-more { margin-top: .75rem; }
+  .faq-more a, .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .faq-list { margin-top: 1.25rem; border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; padding-block: 1.15rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; flex: none; width: .6rem; height: .6rem; margin-right: .25rem; border: solid var(--olive); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .18s; }
+  details[open] summary::after { transform: rotate(225deg); }
+  summary h3 { font-size: 1.0625rem; }
+  summary:hover { color: var(--olive); }
+  details p { max-width: 44rem; padding-bottom: 1.35rem; color: var(--muted); }
+
+  .final { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--line); background: var(--card); text-align: center; }
+  .final img { margin: 0 auto 1.25rem; border-radius: 18px; }
+  .final .lead { margin: .8rem auto 1.75rem; }
+  .byline { margin-top: 1.25rem; color: var(--muted); font-size: .9375rem; }
+
+  .foot { border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
+  .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding-block: 1.25rem; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .foot a { color: var(--ink); }
+
+  @media (max-width: 26rem) {
+    .actions .btn { width: 100%; }
+    .brand { font-size: 1rem; }
+    .top-row { gap: .5rem; }
+    .arrow { display: none; }
+  }
+  @media (min-width: 40rem) {
+    .board { grid-template-columns: 1fr 1fr; }
+    .shots { grid-template-columns: repeat(4, 1fr); }
+    .shots .pad { grid-column: 2 / 4; }
+  }
+  @media (min-width: 58rem) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: clamp(2.5rem, 5vw, 5rem); align-items: center; }
+    .cell { grid-template-columns: 72px minmax(0, 1fr); gap: 1.75rem; }
+    .scenes { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    /* Columns follow the image ratios (900:1955 and 1200:1600), so all five share one height. */
+    .shots { grid-template-columns: repeat(4, 46fr) 75fr; }
+    .shots .pad { grid-column: auto; }
+    .faq { display: grid; grid-template-columns: 4fr 8fr; gap: 3rem; }
+    .faq-list { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+
+<script>
+  const player = document.querySelector<HTMLElement>('[data-player]');
+  const video = player?.querySelector('video');
+  const sound = player?.querySelector<HTMLButtonElement>('[data-sound]');
+  const label = player?.querySelector<HTMLElement>('[data-sound-label]');
+  const status = player?.querySelector<HTMLElement>('[data-status]');
+
+  if (player && video && sound && label && status) {
+    // The button always mirrors the real video state, including native-control changes.
+    const sync = () => {
+      const muted = video.muted || video.volume === 0;
+      sound.toggleAttribute('data-muted', muted);
+      label.textContent = (muted ? sound.dataset.off : sound.dataset.on) ?? '';
+    };
+
+    sound.addEventListener('click', () => {
+      const silent = video.muted || video.volume === 0;
+      video.muted = !silent;
+      if (silent && video.volume === 0) video.volume = 1;
+      sync();
+    });
+    video.addEventListener('volumechange', sync);
+    video.addEventListener('playing', () => { status.textContent = ''; });
+
+    document.querySelector('[data-watch]')?.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      player.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      video.focus({ preventScroll: true });
+      try {
+        await video.play();
+      } catch (err) {
+        // AbortError only means a pause or newer request interrupted this one.
+        if (!(err instanceof DOMException && err.name === 'AbortError')) {
+          status.textContent = status.dataset.blocked ?? '';
+        }
+      }
+    });
+
+    sound.hidden = false;
+    sync();
+  }
+</script>
