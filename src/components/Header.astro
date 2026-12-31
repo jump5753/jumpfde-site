@@ -127,6 +127,9 @@ const isActive = (targetPath: string) => {
       <a class="nav-item-link" href={nav.compare.href} aria-current={isActive('/compare/') ? 'page' : undefined}>
         {nav.compare.label}
       </a>
+      <a class="nav-item-link" href={nav.games.href} aria-current={isActive('/games/') ? 'page' : undefined}>
+        {nav.games.label}
+      </a>
     </nav>
 
     <div class="header-actions">
@@ -197,6 +200,7 @@ const isActive = (targetPath: string) => {
 
     <a class="mobile-nav-link" href={nav.resources.href}>{nav.resources.label}</a>
     <a class="mobile-nav-link" href={nav.compare.href}>{nav.compare.label}</a>
+    <a class="mobile-nav-link" href={nav.games.href}>{nav.games.label}</a>
   </div>
 
   <div class="mobile-drawer-footer">

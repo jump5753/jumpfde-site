@@ -39,6 +39,7 @@ export interface SiteNavData {
   impact: ImpactMenuData;
   resources: NavLinkItem;
   compare: NavLinkItem;
+  games: NavLinkItem;
   ctaLabel: string;
   ctaHref: string;
 }
@@ -107,6 +108,7 @@ export function getSiteNav(locale: Locale): SiteNavData {
       },
       resources: { label: '采购资源', href: lp('/resources/') },
       compare: { label: '对比', href: lp('/compare/') },
+      games: { label: '游戏', href: lp('/games/') },
       ctaLabel: '预约试点',
       ctaHref: `${lp('/')}#contact`,
     };
@@ -171,6 +173,7 @@ export function getSiteNav(locale: Locale): SiteNavData {
     },
     resources: { label: 'Procurement', href: lp('/resources/') },
     compare: { label: 'Compare', href: lp('/compare/') },
+    games: { label: 'Games', href: lp('/games/') },
     ctaLabel: 'Book a pilot',
     ctaHref: `${lp('/')}#contact`,
   };
