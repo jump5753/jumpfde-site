@@ -1,0 +1,480 @@
+---
+// Standalone bilingual landing page. Deliberately does not import the site-wide
+// layout or styles, so it cannot affect (or be affected by) the other pages.
+import JsonLd from './JsonLd.astro';
+import { SITE_URL, type Locale } from '../lib/site';
+import {
+  APP_STORE_URL, ENGLISH_NAME, ICON, OFFICIAL_NAME, OG_IMAGE, PRIVACY_URL, SHOT, SHOT_KEYS,
+  SNAKE_UPDATED, SUPPORT_URL, shotSrc, snakeCopy, snakeJsonLd, snakePath,
+} from '../data/pixel-snake';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = snakeCopy[locale];
+const other: Locale = locale === 'zh' ? 'en' : 'zh';
+const home = locale === 'zh' ? '/zh/' : '/';
+const canonical = SITE_URL + snakePath(locale);
+const ogImage = SITE_URL + OG_IMAGE;
+const updatedLabel = new Date(SNAKE_UPDATED).toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
+// Break the Chinese name after its colon rather than mid-word.
+const h1Parts = locale === 'zh' ? ['像素贪吃蛇：', '经典街机'] : [ENGLISH_NAME];
+const altName = locale === 'zh' ? ENGLISH_NAME : OFFICIAL_NAME;
+const altLang = snakeCopy[other].htmlLang;
+// Decorative snake: grid cells, tail to head.
+const body = [[0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [7, 2], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3]];
+---
+<!doctype html>
+<html lang={c.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{c.title}</title>
+    <meta name="description" content={c.description} />
+    <meta name="author" content="junbaby (Qing Ke)" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#F4F1E2" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={SITE_URL + snakePath('en')} />
+    <link rel="alternate" hreflang="zh-Hans" href={SITE_URL + snakePath('zh')} />
+    <link rel="alternate" hreflang="x-default" href={SITE_URL + snakePath('en')} />
+    <link rel="icon" href={ICON} type="image/png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JumpFDE" />
+    <meta property="og:title" content={c.title} />
+    <meta property="og:description" content={c.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={c.ogLocale} />
+    <meta property="og:locale:alternate" content={snakeCopy[other].ogLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={c.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={c.title} />
+    <meta name="twitter:description" content={c.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={c.ogImageAlt} />
+
+    <JsonLd data={snakeJsonLd(locale)} />
+    <!-- Google Analytics 4: same property as the rest of jumpfde.dev -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-TDHXZ8CMZG"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-TDHXZ8CMZG');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="brand" href={snakePath(locale)} aria-current="page">
+          <img src={ICON} alt="" width="36" height="36" />
+          <span>{c.brand}</span>
+        </a>
+        <nav class="top-nav" aria-label={c.navLabel}>
+          <a class="back" href={home}><span aria-hidden="true">←</span>{c.back}</a>
+          <a class="lang" href={snakePath(other)} hreflang={altLang} lang={altLang} aria-label={c.switchLabel}>{c.switchText}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">{c.eyebrow}</p>
+            <h1>{h1Parts.map((p) => <span>{p}</span>)}</h1>
+            <p class="official">{c.officialLabel} <strong lang={altLang}>{altName}</strong></p>
+            <p class="pitch">{c.pitch}</p>
+            <div class="actions">
+              <a class="btn btn-primary" href={APP_STORE_URL}>{c.ctaStore}</a>
+              <a class="btn btn-secondary" href="#gameplay">{c.ctaMore}</a>
+            </div>
+            <p class="hero-note">{c.heroNote}</p>
+            <ul class="pills" aria-label={c.pillsLabel}>
+              {c.pills.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+          <div class="hero-media">
+            <svg class="trail" viewBox="0 0 280 100" aria-hidden="true" shape-rendering="crispEdges">
+              {body.map(([x, y]) => <rect x={x * 20 + 1} y={y * 20 + 1} width="18" height="18" fill="#3E9A55" />)}
+              <rect x="221" y="61" width="18" height="18" fill="#2E7A42" />
+              <rect x="231" y="65" width="4" height="4" fill="#F4F1E2" />
+              <rect x="261" y="61" width="18" height="18" fill="#C43434" />
+            </svg>
+            <div class="device">
+              <img src={shotSrc('home')} alt={c.shots.home.alt} width={SHOT.width} height={SHOT.height} fetchpriority="high" decoding="async" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="answer" aria-labelledby="answer-title">
+        <div class="wrap answer-grid">
+          <h2 id="answer-title">{c.answer.title}</h2>
+          <p>{c.answer.body.join(locale === 'zh' ? '' : ' ')}</p>
+        </div>
+      </section>
+
+      <section class="wrap section split" id="gameplay" aria-labelledby="play-title">
+        <div>
+          <h2 id="play-title">{c.play.title}</h2>
+          <p class="lead">{c.play.lead}</p>
+          <ul class="rules">
+            {c.play.rules.map((r) => (
+              <li>
+                <h3>{r.title}</h3>
+                <p>{r.body}</p>
+              </li>
+            ))}
+          </ul>
+          <h3 class="sub">{c.play.speedsTitle}</h3>
+          <p>{c.play.speedsBody}</p>
+          <ul class="lanes">
+            {c.play.speeds.map((s, i) => (
+              <li>
+                <p><strong>{s.name}</strong> <span>{s.note}</span></p>
+                <div class="lane" aria-hidden="true"><i class={`runner r${i}`}></i></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <figure class="shot-side">
+          <div class="device">
+            <img src={shotSrc('game')} alt={c.shots.game.alt} width={SHOT.width} height={SHOT.height} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>{c.play.caption}</figcaption>
+        </figure>
+      </section>
+
+      <section class="mint" aria-labelledby="login-title">
+        <div class="wrap section">
+          <h2 id="login-title">{c.login.title}</h2>
+          <p class="lead">{c.login.lead}</p>
+          <ul class="scenes">
+            {c.login.items.map((o) => (
+              <li>
+                <h3>{o.title}</h3>
+                <p>{o.body}</p>
+              </li>
+            ))}
+          </ul>
+          <div class="hours">
+            <h3>{c.login.hoursTitle}</h3>
+            <p>{c.login.hoursBody}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section split flip" aria-labelledby="boards-title">
+        <div>
+          <h2 id="boards-title">{c.boards.title}</h2>
+          <p class="lead">{c.boards.lead}</p>
+          <table class="grid-table">
+            <caption>{c.boards.gridCaption}</caption>
+            <thead>
+              <tr><th scope="col">{c.boards.gridCorner}</th>{c.boards.periods.map((p) => <th scope="col">{p}</th>)}</tr>
+            </thead>
+            <tbody>
+              {c.boards.speeds.map((s) => (
+                <tr><th scope="row">{s}</th>{c.boards.periods.map(() => <td>{c.boards.cell}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+          <ul class="ticks">{c.boards.points.map((p) => <li>{p}</li>)}</ul>
+          <h3 class="sub">{c.boards.accountTitle}</h3>
+          <ul class="ticks">{c.boards.account.map((p) => <li>{p}</li>)}</ul>
+        </div>
+        <figure class="shot-side">
+          <div class="device">
+            <img src={shotSrc('leaderboard')} alt={c.shots.leaderboard.alt} width={SHOT.width} height={SHOT.height} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>{c.boards.caption}</figcaption>
+        </figure>
+      </section>
+
+      <section class="paper" aria-labelledby="gallery-title">
+        <div class="wrap section">
+          <h2 id="gallery-title">{c.gallery.title}</h2>
+          <p class="lead">{c.gallery.lead}</p>
+          <div class="shots">
+            {SHOT_KEYS.map((k) => (
+              <figure>
+                <img src={shotSrc(k)} alt={c.shots[k].alt} width={SHOT.width} height={SHOT.height} loading="lazy" decoding="async" />
+                <figcaption>{c.shots[k].caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section" aria-labelledby="compare-title">
+        <h2 id="compare-title">{c.compare.title}</h2>
+        <p class="lead">{c.compare.lead}</p>
+        <div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+          <table class="compare">
+            <caption>{c.compare.caption}</caption>
+            <thead>
+              <tr>{c.compare.columns.map((h) => <th scope="col">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {c.compare.rows.map(([feature, ours, typical]) => (
+                <tr>
+                  <th scope="row">{feature}</th>
+                  <td class="ours">{ours}</td>
+                  <td>{typical}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{c.compare.note}</p>
+      </section>
+
+      <section class="mint" aria-labelledby="details-title">
+        <div class="wrap section aside-grid">
+          <div>
+            <h2 id="details-title">{c.details.title}</h2>
+            <p class="links"><a href={PRIVACY_URL}>{c.privacy}</a><a href={SUPPORT_URL}>{c.support}</a></p>
+          </div>
+          <dl class="facts">
+            {c.details.rows.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd lang={v === OFFICIAL_NAME ? 'zh-Hans' : undefined}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section class="wrap section aside-grid" aria-labelledby="faq-title">
+        <div>
+          <h2 id="faq-title">{c.faqTitle}</h2>
+          <p class="links"><a href={SUPPORT_URL}>{c.faqMore}</a></p>
+        </div>
+        <div class="faq-list">
+          {c.faq.map((f, i) => (
+            <details open={i === 0}>
+              <summary><h3>{f.q}</h3></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="final" aria-labelledby="final-title">
+        <div class="wrap">
+          <img src={ICON} alt="" width="80" height="80" loading="lazy" decoding="async" />
+          <h2 id="final-title">{c.final.title}</h2>
+          <p>{c.final.body}</p>
+          <a class="btn btn-primary" href={APP_STORE_URL}>{c.ctaStore}</a>
+          <p class="byline">{c.madeBy} junbaby (Qing Ke)</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-row">
+        <p>© 2026 junbaby (Qing Ke) · {c.updated} <time datetime={SNAKE_UPDATED}>{updatedLabel}</time></p>
+        <nav aria-label={c.footerNav}>
+          <a href={PRIVACY_URL}>{c.privacy}</a>
+          <a href={SUPPORT_URL}>{c.support}</a>
+          <a href={home}>JumpFDE</a>
+        </nav>
+      </div>
+      <p class="wrap more-games"><a href={`${home}games/`}>{locale === 'zh' ? '查看全部 4 款独立 iOS 游戏 →' : 'Explore all 4 indie iOS games →'}</a></p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('/fonts/IBMPlexMono-Medium.woff') format('woff');
+    font-weight: 500 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  html {
+    --bg: #F4F1E2;
+    --card: #FCFAF0;
+    --mint: #E3EDD9;
+    --line: #CBC8B4;
+    --ink: #1E2228;
+    --muted: #4F5550;
+    --green: #2E7A42;
+    --green-ink: #25663A;
+    --green-hi: #3E9A55;
+    --red: #C43434;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html:lang(zh-Hans) {
+    --mono: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 400 1.0625rem/1.65 var(--sans); overflow-x: clip; }
+  h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  img, svg { display: block; max-width: 100%; height: auto; }
+  h1, h2 { font-family: var(--mono); font-weight: 600; text-wrap: balance; }
+  h1 { margin-top: 1rem; font-size: clamp(2.75rem, 1.6rem + 4.8vw, 4.75rem); line-height: 1.04; letter-spacing: -.045em; }
+  h2 { font-size: clamp(1.6rem, 1.3rem + 1.3vw, 2.25rem); line-height: 1.25; letter-spacing: -.03em; }
+  h3 { font-size: 1.125rem; line-height: 1.4; font-weight: 650; }
+  html:lang(zh-Hans) h1 { font-size: clamp(2.75rem, 1.7rem + 4.2vw, 4.5rem); font-weight: 700; line-height: 1.18; letter-spacing: 0; }
+  html:lang(zh-Hans) h1 span { display: inline-block; white-space: nowrap; }
+  html:lang(zh-Hans) h2 { font-weight: 700; letter-spacing: 0; line-height: 1.4; }
+  a { color: var(--green-ink); text-underline-offset: .2em; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+  .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+  .section { padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .lead { margin-top: 1rem; max-width: 42rem; color: var(--muted); font-size: 1.125rem; text-wrap: pretty; }
+  .note, figcaption { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+  .note { margin-top: 1.25rem; }
+  .sub { margin-top: 2.5rem; margin-bottom: .4rem; font-size: 1.25rem; }
+
+  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 10; padding: .6rem 1rem; background: var(--ink); color: #fff; }
+  .skip:focus { top: 1rem; color: #fff; }
+
+  .top { border-bottom: 2px solid var(--ink); background: var(--card); }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: .65rem; min-width: 0; min-height: 2.75rem; color: var(--ink); font: 600 1rem/1.25 var(--mono); text-decoration: none; }
+  .brand img { flex: none; }
+  .top-nav { display: flex; align-items: center; gap: .75rem; flex: none; font-size: .9375rem; }
+  .top-nav a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; text-decoration: none; }
+  .back { color: var(--muted); }
+  .top-nav .lang { min-height: 2.25rem; padding-inline: .8rem; border: 2px solid var(--ink); color: var(--ink); background: var(--bg); font-weight: 600; }
+  .top-nav .lang:hover { background: var(--ink); color: var(--card); }
+
+  .hero {
+    background-image: linear-gradient(#1e22280d 1px, transparent 1px), linear-gradient(90deg, #1e22280d 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+  .eyebrow { color: var(--green-ink); font-size: .9375rem; font-weight: 650; }
+  .official { margin-top: 1rem; color: var(--muted); }
+  .official strong { color: var(--ink); }
+  .pitch { margin-top: 1.25rem; max-width: 36rem; font-size: 1.1875rem; line-height: 1.6; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .7rem 1.4rem; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font-weight: 650; line-height: 1.25; text-decoration: none; transition: transform .1s, box-shadow .1s; }
+  .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+  .btn-primary, .btn-primary:hover { background: var(--red); color: #fff; }
+  .btn-secondary, .btn-secondary:hover { background: var(--card); color: var(--ink); }
+  .hero-note { margin-top: 1.25rem; color: var(--muted); font-size: .9375rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+  .pills li { padding: .3rem .7rem; border: 1px solid var(--green); background: var(--mint); color: #1F4F2E; font-size: .875rem; font-weight: 600; }
+  .hero-media { position: relative; justify-self: center; width: 100%; max-width: 19rem; padding-bottom: 6rem; }
+  .trail { position: absolute; left: calc(50% - 140px); bottom: -.5rem; width: 280px; max-width: none; }
+  .device { padding: .6rem; border: 2px solid var(--ink); background: var(--ink); box-shadow: 10px 10px 0 var(--green-hi); }
+  .device img { width: 100%; }
+
+  .answer { background: var(--ink); color: #F4F1E2; }
+  .answer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem 3rem; padding-block: clamp(2.25rem, 4vw, 3.25rem); }
+  .answer h2 { font-size: 1.5rem; }
+  .answer p { font-size: 1.125rem; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .flip > figure { order: -1; }
+  .flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .shot-side { justify-self: center; width: 100%; max-width: 17.5rem; }
+  .shot-side figcaption { margin-top: 1.5rem; }
+  .rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; margin-top: 2rem; }
+  .rules li { padding-top: .9rem; border-top: 4px solid var(--green-hi); }
+  .rules p, .scenes p { margin-top: .3rem; color: var(--muted); }
+  .lanes { display: grid; gap: .9rem; margin-top: 1.25rem; }
+  .lanes span { color: var(--muted); font-size: .9375rem; margin-left: .35rem; }
+  .lane { position: relative; height: 20px; margin-top: .3rem; overflow: hidden; border: 1px solid var(--line); background: var(--card) repeating-linear-gradient(90deg, transparent 0 19px, #1e222814 19px 20px); }
+  .runner { position: absolute; inset: 0; animation: run 12s steps(30) infinite; }
+  .runner::before { content: ''; position: absolute; left: 0; top: 2px; width: 80px; height: 14px; background: repeating-linear-gradient(90deg, var(--green-hi) 0 18px, transparent 18px 20px); }
+  .r1 { animation-duration: 7s; }
+  .r2 { animation-duration: 4s; }
+  @keyframes run { from { transform: translateX(-80px); } to { transform: translateX(100%); } }
+
+  .mint { background: var(--mint); border-block: 2px solid var(--ink); }
+  .scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 2.25rem; }
+  .hours { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border: 2px solid var(--ink); background: var(--card); }
+  .hours p { margin-top: .3rem; max-width: 52rem; }
+
+  table { width: 100%; border-collapse: collapse; }
+  caption { padding-bottom: .75rem; text-align: left; color: var(--muted); font-size: .9375rem; }
+  th, td { padding: .85rem 1rem; border: 1px solid var(--line); text-align: left; vertical-align: top; background: var(--card); }
+  thead th { background: var(--ink); color: #F4F1E2; border-color: var(--ink); }
+  .grid-table { margin-top: 1.75rem; }
+  .grid-table tbody td { color: var(--green-ink); font-weight: 600; }
+  .ticks { display: grid; gap: .5rem; margin-top: 1rem; }
+  .ticks li { position: relative; padding-left: 1.5rem; }
+  .ticks li::before { content: ''; position: absolute; left: 0; top: .55em; width: 10px; height: 10px; background: var(--green-hi); }
+
+  .paper { background: var(--card); border-block: 2px solid var(--ink); }
+  .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem; margin-top: 2.25rem; }
+  .shots img { width: 100%; border: 2px solid var(--ink); }
+  .shots figcaption { margin-top: .8rem; }
+
+  .table-scroll { margin-top: 2rem; overflow-x: auto; }
+  .compare { min-width: 42rem; }
+  .compare th[scope='row'] { width: 24%; }
+  .compare .ours { background: var(--mint); font-weight: 600; }
+
+  .aside-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem 3rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .75rem; }
+  .links a { padding-block: .35rem; }
+  .facts > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .25rem 1.5rem; padding-block: .75rem; border-bottom: 1px solid #1e222833; }
+  .facts > div:first-child { padding-top: 0; }
+  .facts dt { color: var(--muted); }
+  .facts dd { font-weight: 600; }
+
+  .faq-list details { border-bottom: 1px solid var(--line); }
+  .faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.05rem; cursor: pointer; list-style: none; }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary::after { content: ''; flex: none; width: 14px; height: 14px; background: linear-gradient(var(--green), var(--green)) center / 14px 4px no-repeat, linear-gradient(var(--green), var(--green)) center / 4px 14px no-repeat; }
+  .faq-list details[open] summary::after { background: linear-gradient(var(--green), var(--green)) center / 14px 4px no-repeat; }
+  .faq-list details p { padding-bottom: 1.25rem; max-width: 44rem; color: var(--muted); overflow-wrap: anywhere; }
+
+  .final { border-top: 2px solid var(--ink); background: var(--green); color: #fff; }
+  .final .wrap { display: grid; justify-items: center; gap: 1rem; padding-block: clamp(3.5rem, 7vw, 5.5rem); text-align: center; }
+  .final img { border: 2px solid var(--ink); }
+  .final p { max-width: 36rem; }
+  .final .btn { margin-block: .75rem; background: var(--card); color: var(--ink); }
+
+  .foot { background: var(--ink); color: #D9D7C8; font-size: .9375rem; }
+  .more-games { padding-bottom: 1.25rem; }
+  .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 2rem; padding-block: 1.75rem; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+  .foot a { padding-block: .5rem; color: #F4F1E2; }
+
+  @media (max-width: 56rem) {
+    .hero-grid, .split, .flip, .answer-grid, .aside-grid { grid-template-columns: minmax(0, 1fr); }
+    .flip > figure { order: 0; }
+    .hero-media { max-width: 16rem; }
+    .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .scenes { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  }
+  @media (max-width: 34rem) {
+    .back { display: none; }
+    .rules { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .actions .btn { width: 100%; }
+    .shots { gap: 1.25rem 1rem; }
+    .facts > div { grid-template-columns: minmax(0, 1fr); }
+    .grid-table th, .grid-table td { padding: .7rem .6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn { transition: none; }
+    .runner { animation: none; }
+  }
+</style>

@@ -257,6 +257,7 @@ const ogVideo = SITE_URL + VIDEO_SRC;
           <a href={home}>JumpFDE</a>
         </nav>
       </div>
+      <p class="wrap more-games"><a href={`${home}games/`}>{locale === 'zh' ? '查看全部 4 款独立 iOS 游戏 →' : 'Explore all 4 indie iOS games →'}</a></p>
     </footer>
   </body>
 </html>
@@ -408,6 +409,7 @@ const ogVideo = SITE_URL + VIDEO_SRC;
   .final-links a, .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
   .foot { border-top: 1px solid var(--line); background: var(--bg-deep); color: var(--muted); font-size: .9375rem; }
+  .more-games { padding-bottom: 1.25rem; }
   .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding-block: 1.25rem; }
   .foot nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
   .foot a { color: var(--ink); }

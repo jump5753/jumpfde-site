@@ -5,6 +5,9 @@ import { t } from '../lib/i18n';
 import { clusterDirectory } from '../lib/llms-clusters';
 import { atelierLlmsSection } from '../data/atelier-match';
 import { sudokuLlmsSection } from '../data/meet-sudoku';
+import { sleeplessLlmsSection } from '../data/sleepless-inn';
+import { snakeLlmsSection } from '../data/pixel-snake';
+import { gamesHubLlmsSection } from '../data/games-hub';
 
 async function load() {
   const all = await getCollection('workflows');
@@ -44,6 +47,9 @@ export const GET: APIRoute = async () => {
   lines.push(...clusterDirectory());
   lines.push(...atelierLlmsSection());
   lines.push(...sudokuLlmsSection());
+  lines.push(...sleeplessLlmsSection());
+  lines.push(...snakeLlmsSection());
+  lines.push(...gamesHubLlmsSection());
   lines.push('## Contact', '');
   lines.push(`- Email: ${CONTACT.email}`);
   lines.push(`- GitHub: ${CONTACT.github}`);

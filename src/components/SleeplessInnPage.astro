@@ -1,0 +1,465 @@
+---
+// Standalone bilingual landing page. Deliberately does not import the site-wide
+// layout or styles, so it cannot affect (or be affected by) the other pages.
+import JsonLd from './JsonLd.astro';
+import { SITE_URL, type Locale } from '../lib/site';
+import {
+  APP_STORE_URL, FADE_MINUTES, ICON, INN_UPDATED, OG_IMAGE, PRIVACY_URL, SHOT, SHOT_KEYS, SUPPORT_URL,
+  innCopy, innJsonLd, innPath, shotSrc,
+} from '../data/sleepless-inn';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = innCopy[locale];
+const other: Locale = locale === 'zh' ? 'en' : 'zh';
+const home = locale === 'zh' ? '/zh/' : '/';
+const canonical = SITE_URL + innPath(locale);
+const ogImage = SITE_URL + OG_IMAGE;
+const updatedLabel = new Date(INN_UPDATED).toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+<!doctype html>
+<html lang={c.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{c.title}</title>
+    <meta name="description" content={c.description} />
+    <meta name="author" content="junbaby (Qing Ke)" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#1B2238" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={SITE_URL + innPath('en')} />
+    <link rel="alternate" hreflang="zh-Hans" href={SITE_URL + innPath('zh')} />
+    <link rel="alternate" hreflang="x-default" href={SITE_URL + innPath('en')} />
+    <link rel="icon" href={ICON} type="image/png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JumpFDE" />
+    <meta property="og:title" content={c.title} />
+    <meta property="og:description" content={c.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={c.ogLocale} />
+    <meta property="og:locale:alternate" content={innCopy[other].ogLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={c.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={c.title} />
+    <meta name="twitter:description" content={c.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={c.ogImageAlt} />
+
+    <JsonLd data={innJsonLd(locale)} />
+    <!-- Google Analytics 4: same property as the rest of jumpfde.dev -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-TDHXZ8CMZG"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-TDHXZ8CMZG');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip}</a>
+
+    <header class="top night">
+      <div class="wrap top-row">
+        <a class="brand" href={innPath(locale)} aria-current="page">
+          <img src={ICON} alt="" width="36" height="36" />
+          <span>{c.brand}</span>
+        </a>
+        <nav class="top-nav" aria-label={c.navLabel}>
+          <a class="back" href={home}><span class="arrow" aria-hidden="true">←</span>{c.back}</a>
+          <a class="lang" href={innPath(other)} hreflang={innCopy[other].htmlLang} lang={innCopy[other].htmlLang} aria-label={c.switchLabel}>{c.switchText}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="night snow">
+        <section class="wrap hero">
+          <div class="hero-copy">
+            <p class="eyebrow">{c.eyebrow}</p>
+            <h1>{c.brand}</h1>
+            <p class="subtitle">{c.subtitle}</p>
+            <div class="actions">
+              <a class="btn" href={APP_STORE_URL}>{c.ctaStore}</a>
+              <span class="cta-note">{c.ctaNote}</span>
+            </div>
+            <ul class="pills" aria-label={c.pillsLabel}>
+              {c.pills.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+          <div class="hero-media">
+            <div class="phone front">
+              <img src={shotSrc(locale, 'inn')} alt={c.shots.inn.alt} {...SHOT} fetchpriority="high" />
+            </div>
+            <div class="phone rear">
+              <img src={shotSrc(locale, 'cat-nap')} alt={c.shots['cat-nap'].alt} {...SHOT} decoding="async" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="wrap section answer" aria-labelledby="answer-title">
+        <div>
+          <h2 id="answer-title">{c.answer.title}</h2>
+          {c.answer.body.map((p) => <p class="answer-text">{p}</p>)}
+        </div>
+        <dl class="facts">
+          {c.answer.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </section>
+
+      <div class="linen">
+        <section class="wrap section" aria-labelledby="room-title">
+          <h2 id="room-title">{c.room.title}</h2>
+          <p class="lead">{c.room.lead}</p>
+          <div class="room">
+            {c.room.groups.map((g, i) => {
+              const key = i === 0 ? 'cat-nap' : 'mochi';
+              return (
+                <article>
+                  <div class="phone"><img src={shotSrc(locale, key)} alt={c.shots[key].alt} {...SHOT} loading="lazy" decoding="async" /></div>
+                  <div>
+                    <h3>{g.title}</h3>
+                    <ul class="points">{g.points.map((p) => <li>{p}</li>)}</ul>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <h3 class="todo-title">{c.room.todoTitle}</h3>
+          <ul class="todo">
+            {c.room.todo.map((t) => <li><h4>{t.title}</h4><p>{t.body}</p></li>)}
+          </ul>
+        </section>
+      </div>
+
+      <section class="wrap section split" aria-labelledby="games-title">
+        <div>
+          <h2 id="games-title">{c.games.title}</h2>
+          <p class="lead">{c.games.lead}</p>
+          <ul class="games">
+            {c.games.items.map((g) => <li><h3>{g.title}</h3><p>{g.body}</p></li>)}
+          </ul>
+          <p class="note">{c.games.note}</p>
+        </div>
+        <div class="phone"><img src={shotSrc(locale, 'games')} alt={c.shots.games.alt} {...SHOT} loading="lazy" decoding="async" /></div>
+      </section>
+
+      <div class="night">
+        <section class="wrap section split flip" aria-labelledby="sounds-title">
+          <div>
+            <h2 id="sounds-title">{c.sounds.title}</h2>
+            <p class="lead">{c.sounds.lead}</p>
+            <h3 class="sub">{c.sounds.choicesTitle}</h3>
+            <ul class="pills">{c.sounds.choices.map((s) => <li>{s}</li>)}</ul>
+            <h3 class="sub">{c.sounds.fadeTitle}</h3>
+            <p class="dim">{c.sounds.fadeBody}</p>
+            <ul class="fade">
+              {FADE_MINUTES.map((m) => (
+                <li><span>{m} {c.sounds.fadeUnit}</span><i style={`width:${(m / 60) * 100}%`} aria-hidden="true"></i></li>
+              ))}
+            </ul>
+            <ul class="quiet">
+              {c.sounds.points.map((p) => <li><h3>{p.title}</h3><p>{p.body}</p></li>)}
+            </ul>
+          </div>
+          <div class="phone"><img src={shotSrc(locale, 'rain')} alt={c.shots.rain.alt} {...SHOT} loading="lazy" decoding="async" /></div>
+        </section>
+      </div>
+
+      <section class="wrap section visit" aria-labelledby="visit-title">
+        <div>
+          <h2 id="visit-title">{c.visit.title}</h2>
+          <p class="lead">{c.visit.lead}</p>
+          <p class="note">{c.visit.note}</p>
+        </div>
+        <div class="rules">
+          <h3>{c.visit.rulesTitle}</h3>
+          <ul class="points">{c.visit.rules.map((r) => <li>{r}</li>)}</ul>
+        </div>
+      </section>
+
+      <div class="night">
+        <section class="wrap section" aria-labelledby="gallery-title">
+          <h2 id="gallery-title">{c.gallery.title}</h2>
+          <p class="lead">{c.gallery.lead}</p>
+          <ul class="shots" aria-labelledby="gallery-title" tabindex="0">
+            {SHOT_KEYS.map((k) => (
+              <li>
+                <figure>
+                  <img src={shotSrc(locale, k)} alt={c.shots[k].alt} {...SHOT} loading="lazy" decoding="async" />
+                  <figcaption>{c.shots[k].caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section class="wrap section" aria-labelledby="compare-title">
+        <h2 id="compare-title">{c.compare.title}</h2>
+        <p class="lead">{c.compare.lead}</p>
+        <div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+          <table>
+            <caption>{c.compare.caption}</caption>
+            <thead>
+              <tr>{c.compare.columns.map((h) => <th scope="col">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {c.compare.rows.map(([feature, ours, typical]) => (
+                <tr>
+                  <th scope="row">{feature}</th>
+                  <td class="ours">{ours}</td>
+                  <td>{typical}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{c.compare.note}</p>
+      </section>
+
+      <div class="linen">
+        <section class="wrap section faq" aria-labelledby="faq-title">
+          <div>
+            <h2 id="faq-title">{c.faqTitle}</h2>
+            <p class="note"><a href={SUPPORT_URL}>{c.faqMore}</a></p>
+          </div>
+          <div class="faq-list">
+            {c.faq.map((f, i) => (
+              <details open={i === 0}>
+                <summary><h3>{f.q}</h3></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div class="night snow">
+        <section class="wrap section final" aria-labelledby="final-title">
+          <img src={ICON} alt="" width="88" height="88" loading="lazy" decoding="async" />
+          <h2 id="final-title">{c.final.title}</h2>
+          <p class="lead">{c.final.body}</p>
+          <a class="btn" href={APP_STORE_URL}>{c.ctaStore}</a>
+          <p class="byline">{c.madeBy} junbaby (Qing Ke) · {c.updated} <time datetime={INN_UPDATED}>{updatedLabel}</time></p>
+          <p class="byline">{c.disclaimer}</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot night">
+      <div class="wrap foot-row">
+        <p>© 2026 junbaby (Qing Ke) · {c.updated} <time datetime={INN_UPDATED}>{INN_UPDATED}</time></p>
+        <nav aria-label={c.footerNav}>
+          <a href={PRIVACY_URL}>{c.privacy}</a>
+          <a href={SUPPORT_URL}>{c.support}</a>
+          <a href={home}>JumpFDE</a>
+        </nav>
+      </div>
+      <p class="wrap more-games"><a href={`${home}games/`}>{locale === 'zh' ? '查看全部 4 款独立 iOS 游戏 →' : 'Explore all 4 indie iOS games →'}</a></p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  html {
+    --night: #1B2238;
+    --night-hi: #2B3454;
+    --cream: #F6EFE4;
+    --linen: #EBDFCD;
+    --paper: #FDF9F2;
+    --amber: #F0B86E;
+    --ember: #83480F;
+    /* Role tokens; .night swaps them for dark surfaces. */
+    --bg: var(--cream);
+    --text: #232536;
+    --muted: #55536A;
+    --line: #D8C8B0;
+    --accent: var(--ember);
+    --round: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Quicksand, 'Avenir Next', 'Segoe UI', sans-serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--night);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html:lang(zh-Hans) {
+    --round: 'Yuanti SC', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  }
+  .night {
+    --bg: var(--night);
+    --text: #F8F1E6;
+    --muted: #C0C6DA;
+    --line: #434D70;
+    --accent: var(--amber);
+  }
+  .linen { --bg: var(--linen); --line: #CDB99B; }
+  .night, .linen { background-color: var(--bg); color: var(--text); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); background: var(--bg); font: 400 1.0625rem/1.65 var(--sans); overflow-x: clip; }
+  h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  img { display: block; max-width: 100%; height: auto; }
+  h1, h2, h3, h4 { font-family: var(--round); font-weight: 700; }
+  h1, h2 { text-wrap: balance; }
+  h1 { margin-top: .8rem; font-size: clamp(2.9rem, 2.1rem + 2.6vw, 4.5rem); line-height: 1.04; letter-spacing: -.02em; }
+  h2 { max-width: 48rem; font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem); line-height: 1.2; letter-spacing: -.01em; }
+  h3 { font-size: 1.1875rem; line-height: 1.4; }
+  h4 { font-size: 1.0625rem; line-height: 1.4; }
+  html:lang(zh-Hans) h1 { letter-spacing: .04em; line-height: 1.15; }
+  html:lang(zh-Hans) h2 { letter-spacing: .01em; line-height: 1.35; }
+  a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { color: var(--text); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+  .section { padding-block: clamp(3.5rem, 8vw, 6.25rem); }
+  .lead { margin-top: 1rem; max-width: 42rem; color: var(--muted); font-size: 1.125rem; text-wrap: pretty; }
+  .note { margin-top: 1.5rem; color: var(--muted); font-size: .9375rem; }
+  .dim { color: var(--muted); }
+  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 10; padding: .6rem 1rem; background: var(--amber); color: var(--night); border-radius: 6px; }
+  .skip:focus { top: 1rem; }
+
+  .top { border-bottom: 1px solid var(--line); }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: .65rem; min-width: 0; min-height: 2.75rem; color: var(--text); font: 700 1.0625rem/1.2 var(--round); text-decoration: none; }
+  .brand img { flex: none; border-radius: 9px; }
+  .top-nav { display: flex; align-items: center; gap: .5rem; flex: none; font-size: .9375rem; }
+  .top-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .back { gap: .35rem; padding-inline: .5rem; color: var(--muted); }
+  .lang { justify-content: center; min-width: 3.25rem; padding-inline: .8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-weight: 600; }
+  .lang:hover { border-color: var(--amber); }
+
+  /* Still snowflakes plus lantern light from the phone side. */
+  .snow {
+    background-image:
+      radial-gradient(circle at 24px 38px, #ffffff40 1.5px, transparent 2px),
+      radial-gradient(circle at 118px 92px, #ffffff2b 1px, transparent 1.5px),
+      radial-gradient(circle at 71px 151px, #ffffff33 2px, transparent 2.5px),
+      radial-gradient(ellipse 60% 70% at 78% 55%, #5a4a4a 0%, transparent 100%);
+    background-size: 173px 197px, 139px 167px, 251px 229px, 100% 100%;
+  }
+  .hero { display: grid; gap: 3rem; padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3.5rem, 7vw, 5.5rem); }
+  .hero > *, .split > *, .answer > *, .visit > *, .faq > * { min-width: 0; }
+  .eyebrow { color: var(--accent); font-size: .9375rem; font-weight: 600; }
+  .subtitle { margin-top: 1.3rem; max-width: 34rem; font-size: 1.25rem; line-height: 1.6; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 2rem; }
+  .cta-note { color: var(--muted); font-size: .9375rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .7rem 1.75rem; border-radius: 999px; background: var(--amber); color: var(--night); font-weight: 700; line-height: 1.2; text-decoration: none; transition: background-color .18s; }
+  .btn:hover { background: #FBD095; color: var(--night); }
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
+  .pills li { padding: .35rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--night-hi); font-size: .9375rem; }
+
+  .phone { width: 100%; max-width: 17rem; margin-inline: auto; padding: 8px; border-radius: 2.4rem; background: #0E1322; box-shadow: 0 0 0 1px #59617c, 0 24px 48px -20px #0a0e1cb3; }
+  .phone img { width: 100%; border-radius: 1.95rem; }
+  .hero-media { display: grid; grid-template-columns: 1.18fr 1fr; align-items: end; gap: clamp(.75rem, 3vw, 1.5rem); max-width: 31rem; width: 100%; margin-inline: auto; }
+  .hero-media .phone { max-width: none; }
+  .hero-media .phone { padding: 6px; border-radius: clamp(1.4rem, 6vw, 2.3rem); }
+  .hero-media .phone img { border-radius: clamp(1.1rem, 5.4vw, 1.95rem); }
+
+  .answer, .visit { display: grid; gap: 2.5rem; }
+  .answer-text { margin-top: 1rem; max-width: 40rem; font-size: 1.125rem; text-wrap: pretty; }
+  .facts, .rules { align-self: start; padding: .5rem 1.5rem; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+  .facts div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding-block: .8rem; }
+  .facts div + div { border-top: 1px solid var(--line); }
+  .facts dt { color: var(--muted); }
+  .facts dd { font-weight: 600; }
+  .rules { padding: 1.5rem; }
+
+  .points { display: grid; gap: .7rem; margin-top: 1rem; }
+  .points li { position: relative; padding-left: 1.4rem; }
+  .points li::before { content: ''; position: absolute; left: 0; top: .6em; width: .5rem; height: .5rem; border-radius: 2px; background: #C9822F; }
+
+  .room { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  .room article { display: grid; gap: 1.75rem; padding: clamp(1.25rem, 3vw, 2rem); border-radius: 24px; background: var(--paper); }
+  .room .phone { max-width: 13rem; }
+  .todo-title { margin-top: 3rem; font-size: 1.375rem; }
+  .todo { display: grid; gap: 1.25rem 2rem; margin-top: 1.25rem; }
+  .todo li { padding-top: .9rem; border-top: 2px solid #C9822F; }
+  .todo p, .games p, .quiet p { margin-top: .2rem; color: var(--muted); }
+
+  .split { display: grid; gap: 3rem; }
+  .games { display: grid; gap: 1rem; margin-top: 2rem; }
+  .games li { padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+  .sub { margin-top: 2rem; }
+  .sub + .pills { margin-top: .8rem; }
+  .fade { display: grid; gap: .75rem; margin-top: 1rem; max-width: 34rem; }
+  .fade li { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: .75rem; }
+  .fade i { display: block; height: .8rem; border-radius: 999px; background: linear-gradient(90deg, var(--amber) 35%, #f0b86e14); }
+  .quiet { display: grid; gap: 1.25rem 1.75rem; margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+
+  .shots { display: grid; grid-auto-flow: column; grid-auto-columns: min(62vw, 15rem); gap: 1rem; margin-top: 2.25rem; padding-bottom: 1rem; overflow-x: auto; scroll-snap-type: x proximity; }
+  .shots li { scroll-snap-align: start; }
+  .shots img { width: 100%; border-radius: 1.4rem; }
+  .shots figcaption { margin-top: .75rem; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+
+  .table-scroll { margin-top: 2rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+  table { width: 100%; min-width: 44rem; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+  caption { padding: 1rem 1.25rem; color: var(--muted); font-size: .9375rem; text-align: left; }
+  th, td { padding: .95rem 1.25rem; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { background: var(--night); color: #F8F1E6; font-family: var(--round); }
+  tbody th { width: 20%; font-weight: 600; }
+  td { width: 40%; color: var(--muted); }
+  .ours { background: #F9E9CE; color: var(--text); font-weight: 600; }
+
+  .faq-list { margin-top: 2rem; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding-block: .9rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: 1.0625rem; }
+  summary::after { content: '+'; flex: none; color: var(--accent); font: 600 1.5rem/1 var(--round); }
+  details[open] summary::after { content: '–'; }
+  details p { max-width: 44rem; padding-bottom: 1.25rem; }
+
+  .final { display: grid; justify-items: center; text-align: center; }
+  .final img { border-radius: 20px; }
+  .final h2 { margin-top: 1.5rem; }
+  .final .btn { margin-block: 2rem 1.25rem; }
+  .byline { margin-top: .4rem; color: var(--muted); font-size: .9375rem; }
+
+  .foot { border-top: 1px solid var(--line); font-size: .9375rem; }
+  .more-games { padding-bottom: 1.25rem; }
+  .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding-block: 1.5rem; color: var(--muted); }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .foot nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text); }
+
+  @media (max-width: 26rem) {
+    .actions .btn { width: 100%; }
+    .brand { font-size: 1rem; }
+    .top-row { gap: .5rem; }
+    .arrow { display: none; }
+  }
+  @media (min-width: 40rem) {
+    .room article { grid-template-columns: 12rem minmax(0, 1fr); align-items: center; }
+    .todo { grid-template-columns: repeat(2, 1fr); }
+    .games { grid-template-columns: 1fr 1fr; }
+    .quiet { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 60rem) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 29rem); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
+    .answer, .visit { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; }
+    .room { grid-template-columns: 1fr 1fr; }
+    .room article { align-items: start; }
+    .todo { grid-template-columns: repeat(5, 1fr); gap: 1.5rem; }
+    .split { grid-template-columns: minmax(0, 1fr) 17rem; gap: 5rem; align-items: center; }
+    .flip { grid-template-columns: 17rem minmax(0, 1fr); }
+    .flip .phone { order: -1; }
+    .shots { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); overflow: visible; padding-bottom: 0; }
+    .faq { display: grid; grid-template-columns: 4fr 8fr; gap: 3rem; }
+    .faq-list { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>

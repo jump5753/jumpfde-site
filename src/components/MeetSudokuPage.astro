@@ -264,6 +264,7 @@ const updatedLabel = new Date(SUDOKU_UPDATED).toLocaleDateString(locale === 'zh'
           <a href={home}>JumpFDE</a>
         </nav>
       </div>
+      <p class="wrap more-games"><a href={`${home}games/`}>{locale === 'zh' ? '查看全部 4 款独立 iOS 游戏 →' : 'Explore all 4 indie iOS games →'}</a></p>
     </footer>
   </body>
 </html>
@@ -411,6 +412,7 @@ const updatedLabel = new Date(SUDOKU_UPDATED).toLocaleDateString(locale === 'zh'
   .byline { margin-top: 1.25rem; color: var(--muted); font-size: .9375rem; }
 
   .foot { border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
+  .more-games { padding-bottom: 1.25rem; }
   .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding-block: 1.25rem; }
   .foot nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
   .foot a { color: var(--ink); }
