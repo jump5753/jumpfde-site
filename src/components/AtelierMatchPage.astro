@@ -4,13 +4,14 @@
 import JsonLd from './JsonLd.astro';
 import { SITE_URL, type Locale } from '../lib/site';
 import {
-  APP_STORE_URL, OG_IMAGE, POSTER_MENU, PRIVACY_URL, SUPPORT_URL, VIDEO_SRC,
+  APP_STORE_URL, ATELIER_UPDATED, OG_IMAGE, POSTER_MENU, PRIVACY_URL, SUPPORT_URL, VIDEO_SRC,
   atelierCopy, atelierJsonLd, atelierPath,
 } from '../data/atelier-match';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const c = atelierCopy[locale];
+const updatedLabel = new Date(ATELIER_UPDATED).toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
 const other: Locale = locale === 'zh' ? 'en' : 'zh';
 const home = locale === 'zh' ? '/zh/' : '/';
 const canonical = SITE_URL + atelierPath(locale);
@@ -129,6 +130,7 @@ const ogVideo = SITE_URL + VIDEO_SRC;
 
       <section class="wrap section" aria-labelledby="highlights-title">
         <h2 id="highlights-title">{c.highlights.title}</h2>
+        <p class="lead section-lead">{c.highlights.lead}</p>
         <ul class="cards">
           {c.highlights.items.map((h, i) => (
             <li class="card">
@@ -143,6 +145,22 @@ const ogVideo = SITE_URL + VIDEO_SRC;
               </span>
               <h3>{h.title}</h3>
               <p>{h.body}</p>
+              <ul class="points">
+                {h.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="wrap section offline" aria-labelledby="offline-title">
+        <h2 id="offline-title">{c.offline.title}</h2>
+        <p class="lead section-lead">{c.offline.lead}</p>
+        <ul class="scenes">
+          {c.offline.items.map((o) => (
+            <li>
+              <h3>{o.title}</h3>
+              <p>{o.body}</p>
             </li>
           ))}
         </ul>
@@ -164,6 +182,29 @@ const ogVideo = SITE_URL + VIDEO_SRC;
             ))}
           </ul>
         </div>
+      </section>
+
+      <section class="wrap section compare" aria-labelledby="compare-title">
+        <h2 id="compare-title">{c.compare.title}</h2>
+        <p class="lead section-lead">{c.compare.lead}</p>
+        <div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+          <table>
+            <caption>{c.compare.caption}</caption>
+            <thead>
+              <tr>{c.compare.columns.map((h) => <th scope="col">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {c.compare.rows.map(([feature, ours, typical]) => (
+                <tr>
+                  <th scope="row">{feature}</th>
+                  <td class="ours">{ours}</td>
+                  <td>{typical}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{c.compare.note.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.text}</a>))}</p>
       </section>
 
       <section class="wrap section screens" aria-labelledby="screens-title">
@@ -203,6 +244,7 @@ const ogVideo = SITE_URL + VIDEO_SRC;
           <a href={SUPPORT_URL}>{c.support}</a>
           <a href={PRIVACY_URL}>{c.privacy}</a>
         </p>
+        <p class="byline">{c.madeBy} junbaby (Qing Ke) · {c.updated} <time datetime={ATELIER_UPDATED}>{updatedLabel}</time></p>
       </section>
     </main>
 
@@ -322,6 +364,28 @@ const ogVideo = SITE_URL + VIDEO_SRC;
   .promise-list li:last-child { border-bottom: 1px solid #DFCFC3; }
   .promise-list p { margin-top: .15rem; color: var(--muted); }
 
+  .section-lead { margin-top: 1rem; max-width: 42rem; }
+  .points { margin-top: 1rem; padding: .75rem 0 0; border-top: 1px solid var(--line); list-style: none; font-size: .9375rem; }
+  .points li { padding-block: .15rem; }
+
+  .offline { padding-top: 0; }
+  .scenes { display: grid; gap: 1.75rem; margin-top: 2.25rem; padding: 0; list-style: none; }
+  .scenes li { padding-top: 1.1rem; border-top: 2px solid var(--gold); }
+  .scenes p { margin-top: .4rem; color: var(--muted); text-wrap: pretty; }
+
+  .compare { padding-bottom: 0; }
+  .table-scroll { margin-top: 2.25rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+  .table-scroll:focus-visible { outline: 2px solid var(--berry); outline-offset: 3px; }
+  table { width: 100%; min-width: 36rem; border-collapse: collapse; text-align: left; }
+  caption { padding: 1rem 1.25rem; color: var(--muted); font-size: .9375rem; text-align: left; }
+  th, td { padding: .95rem 1.25rem; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  thead th { background: var(--bg-deep); font-weight: 600; }
+  tbody th { width: 26%; font-weight: 600; }
+  td { width: 37%; color: var(--muted); }
+  thead th:nth-child(2) { color: var(--berry-dark); }
+  .ours { background: #FFF; color: var(--ink); font-weight: 500; }
+  .note { margin-top: 1rem; max-width: 44rem; color: var(--muted); font-size: .9375rem; }
+
   .screens { display: grid; gap: 2.5rem; align-items: center; }
   .screens-head .lead { margin-top: 1rem; }
   .shots { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.9rem, 4vw, 2.5rem); max-width: 38rem; }
@@ -340,6 +404,7 @@ const ogVideo = SITE_URL + VIDEO_SRC;
   .final { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--line); text-align: center; }
   .final .lead { margin: .9rem auto 1.75rem; }
   .final-links { display: flex; justify-content: center; gap: 1.75rem; margin-top: 1.1rem; }
+  .byline { margin-top: .75rem; color: var(--muted); font-size: .9375rem; }
   .final-links a, .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
   .foot { border-top: 1px solid var(--line); background: var(--bg-deep); color: var(--muted); font-size: .9375rem; }
@@ -359,6 +424,7 @@ const ogVideo = SITE_URL + VIDEO_SRC;
   @media (min-width: 58rem) {
     .hero { grid-template-columns: minmax(0, 1fr) 19.5rem; gap: clamp(3rem, 7vw, 6rem); align-items: center; }
     .cards { grid-template-columns: repeat(4, 1fr); }
+    .scenes { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
     .promise-grid { grid-template-columns: 5fr 6fr; gap: 5rem; }
     .screens { grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); gap: 4rem; }
     .faq { display: grid; grid-template-columns: 4fr 8fr; gap: 3rem; }
